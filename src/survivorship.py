@@ -10,6 +10,8 @@ Stages
               results cached in data/raw/kaggle/alive_{store}.json
   3. analyze  survival rates by release year; recall of our search-based discovery;
               same-age cohort comparison; survival-adjusted counts -> data/processed/survivorship_*.csv
+              (adjustments are per store listing; the totals are then scaled by each year's ratio of
+              unique apps to listings, so an app on both stores counts once — see unique_apps.py)
 
 Run: uv run python src/survivorship.py [extract|alive|analyze|all]
 """
@@ -30,6 +32,7 @@ from google_play_scraper.exceptions import NotFoundError
 sys.path.insert(0, str(Path(__file__).parent))
 from collect_apps import (CLUB_FALSE_RE, CLUB_TITLE_RE, GOLF_RE, NOT_GOLF_RE,  # noqa: E402
                           android_rows, ios_rows, flag_club_apps, load, save)
+from unique_apps import unique_apps  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 KAGGLE = ROOT / "data" / "raw" / "kaggle"
@@ -199,9 +202,20 @@ def analyze(snap: pd.DataFrame) -> None:
     cnt["recall"] = [r[k] for k in key]
     cnt["adjusted"] = cnt.observed / cnt.survival_est / cnt.recall
     cnt.to_csv(OUT / "survivorship_adjusted_counts.csv", index=False)
-    print("\n4) Golf GPS apps per year: observed vs. adjusted for removals and search recall")
+    print("\n4) Golf GPS apps per year: observed vs. adjusted for removals and search recall (listings)")
     print(cnt[cnt.year >= 2015].pivot_table(index="year", columns="is_club_app", values=["observed", "adjusted"],
                                             aggfunc="sum").round(0).to_string())
+
+    # same, as unique apps: scale each year's listing total by its unique-apps / listings ratio
+    u = unique_apps(g)
+    u["year"] = u.released.dt.year
+    uniq = u.groupby(["is_club_app", "year"]).size().rename("unique_observed")
+    tot = cnt.groupby(["is_club_app", "year"])[["observed", "adjusted"]].sum().join(uniq)
+    tot["unique_adjusted"] = tot.adjusted * tot.unique_observed / tot.observed
+    tot.reset_index().to_csv(OUT / "survivorship_adjusted_unique.csv", index=False)
+    print("\n5) Same, unique apps (an app on both stores counts once)")
+    print(tot.reset_index().query("year >= 2015").pivot_table(index="year", columns="is_club_app",
+          values=["unique_observed", "unique_adjusted"]).round(0).to_string())
 
 
 if __name__ == "__main__":

@@ -3,8 +3,9 @@
 1. Training: golf-titled, non-game, non-club apps that were 0-23 months old in the 2021 Kaggle snapshots.
    Early signals at snapshot time: has any ratings; updated 30+ days after launch.
    Outcome: still listed in the US store in Dec 2026 (alive_*.json from survivorship.py), about 5 years later.
-2. Today's cohort: independent golf GPS apps released Jan 2025 - Nov 2026 (data/processed/apps.csv),
-   same signals measured at the Dec 2 2026 crawl.
+2. Today's cohort: unique independent golf GPS apps first released Jan 2025 - Nov 2026 (an app on both
+   stores counts once; unique_apps.py), same signals measured at the Dec 2 2026 crawl. Apps with an iOS
+   listing use its update dates; ratings are summed across both stores.
 3. Forecast: apply each signal group's 2021 -> 2026 survival rate to today's cohort.
 
 The signals predict survival; they don't cause it. Updates and delisting both reflect whether the developer is
@@ -31,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import flow_theme as ft  # noqa: E402
 from eda_reviews import FIG, OUT, PHONE  # noqa: E402
 from survivorship import KAGGLE, club_title_mask, golf_title_mask  # noqa: E402
+from unique_apps import load_unique  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 TODAY = pd.Timestamp("2026-12-02")
@@ -76,15 +78,16 @@ def training() -> pd.DataFrame:
 
 
 def today() -> pd.DataFrame:
-    a = pd.read_csv(OUT / "apps.csv", dtype={"app_id": str})
+    """One row per unique app. store = the listing the forecast uses: iOS when the app has one (it carries the
+    update signal), otherwise Android (ratings only)."""
+    a = load_unique()
     a = a[~a.is_club_app.astype(bool)].copy()
-    a["released"] = pd.to_datetime(a.released)
-    a["last_updated"] = pd.to_datetime(a.last_updated)
     a = a[(a.released >= "2025-01-01") & (a.released < "2026-12-01")]
-    a["ratings"] = pd.to_numeric(a.rating_count, errors="coerce").fillna(0)
+    a["app_id"] = a.app_key
+    a["store"] = a.ios_released.notna().map({True: "ios", False: "android"})
     a["age"] = (TODAY - a.released).dt.days
-    a["days_since_update"] = (TODAY - a.last_updated).dt.days
-    a["group"] = group(a.ratings > 0, (a.last_updated - a.released).dt.days >= 30)
+    a["days_since_update"] = (TODAY - a.ios_last_updated).dt.days
+    a["group"] = group(a.ratings > 0, (a.ios_last_updated - a.ios_released).dt.days >= 30)
     return a
 
 
@@ -95,8 +98,9 @@ def fig(rates: pd.DataFrame, now: pd.DataFrame, expected: float, n_all: int, n_y
     fig.update_xaxes(range=[0, 1.0], tickvals=[0, 0.25, 0.5, 0.75, 1])
     ft.frame(fig, f"About {expected / n_all:.0%} of the new wave should last 5 years: {expected:.0f} of {n_all} apps",
              "Share of 3–23-month-old golf apps in 2021 still listed in 2026, by early signals; "
-             "right: today's 3+ month-old iOS apps from 2025–26",
-             note=f"Total also counts Android apps (ratings only) and {n_young} apps under 3 months old. "
+             "right: today's 3+ month-old 2025–26 apps on iOS",
+             note=f"Counts unique apps (one per app across both stores). Total also counts Android-only apps (ratings only) "
+                  f"and {n_young} apps under 3 months old. "
                   "Signals predict survival; they don't cause it.", plot_height=h, left=left)
     ft.save(fig, FIG / "survival_forecast.png")
 
@@ -122,7 +126,7 @@ def main() -> None:
     exp_andr = float((andr.ratings > 0).map(by_ratings).sum())
     exp_young = len(young) * young_rate
     expected = exp_ios + exp_andr + exp_young
-    print(f"\nToday: {len(all_new)} independent golf GPS apps released 2025-01..2026-11")
+    print(f"\nToday: {len(all_new)} unique independent golf GPS apps released 2025-01..2026-11")
     print(f"  iOS, {MIN_AGE_DAYS}+ days: {len(ios)} -> {exp_ios:.0f} expected survivors")
     print(now.to_string())
     print(f"  Android, {MIN_AGE_DAYS}+ days: {len(andr)} -> {exp_andr:.0f} (ratings-only rates)")
