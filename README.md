@@ -6,7 +6,7 @@ paid data sources.
 
 > **Disclosure:** I build [Flow Golf: GPS & AI Caddie](https://apps.apple.com/us/app/flow-golf-gps-ai-caddie/id6807183088),
 > a phone-only golf GPS app released November 2026. I did this research to understand the market I was entering.
-> Flow appears on the competition map; everything else is about the rest of the market.
+> Apart from a mention in section 8, everything here is about the rest of the market.
 
 ## Findings
 
@@ -97,8 +97,6 @@ most common thing either group says is that they like learning their real club d
 The established apps trade hardware for effort: to log shots with less tapping, users add a watch, sensors or
 club tags. Several reviewers ask for logging from the Lock Screen. Three small apps, besides Flow, claim it;
 none of the big apps offer it.
-
-![Competition map: hardware needed vs effort to log a shot](figures/competition_map.png)
 
 ### 9. Smaller findings
 
