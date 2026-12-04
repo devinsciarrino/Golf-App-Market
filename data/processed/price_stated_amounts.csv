@@ -1,0 +1,135 @@
+group,store,app,rating,year,period,amount,annualized,brand
+hardware,android,Garmin Golf,5,2024,year,60.0,60.0,Garmin
+hardware,android,Garmin Golf,1,2024,year,100.0,100.0,Garmin
+hardware,android,Garmin Golf,1,2023,year,100.0,100.0,Garmin
+hardware,android,Garmin Golf,1,2021,month,10.0,120.0,Garmin
+hardware,android,Arccos,1,2026,year,200.0,200.0,Arccos
+hardware,android,Arccos,1,2026,year,200.0,200.0,Arccos
+hardware,android,Arccos,2,2025,year,155.0,155.0,Arccos
+hardware,android,Arccos,2,2025,year,160.0,160.0,Arccos
+hardware,android,Arccos,4,2023,month,12.99,155.88,Arccos
+hardware,android,Arccos,1,2023,year,150.0,150.0,Arccos
+hardware,android,Arccos,1,2023,month,14.99,179.88,Arccos
+hardware,android,Arccos,1,2023,month,16.0,192.0,Arccos
+hardware,android,Arccos,1,2023,month,32.0,384.0,Arccos
+hardware,android,Arccos,1,2021,year,99.0,99.0,Arccos
+hardware,android,Arccos,5,2021,year,99.0,99.0,Arccos
+hardware,android,Arccos,1,2021,year,120.0,120.0,Arccos
+hardware,android,Arccos,2,2020,year,99.0,99.0,Arccos
+hardware,android,Arccos,2,2020,year,120.0,120.0,Arccos
+hardware,android,Arccos,1,2020,year,100.0,100.0,Arccos
+hardware,android,Blue Tees GAME: AI Golf GPS,2,2025,year,50.0,50.0,Blue Tees GAME
+hardware,android,Blue Tees GAME: AI Golf GPS,3,2024,year,49.0,49.0,Blue Tees GAME
+phone_only,android,18Birdies Golf GPS Rangefinder,5,2026,month,20.0,240.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,1,2025,year,99.0,99.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,1,2025,year,60.0,60.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,2,2023,year,100.0,100.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,4,2023,month,25.0,300.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,4,2023,month,10.0,120.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,1,2022,month,10.0,120.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,1,2020,year,40.0,40.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,3,2020,month,10.0,120.0,18Birdies
+phone_only,android,18Birdies Golf GPS Rangefinder,3,2020,year,20.0,20.0,18Birdies
+phone_only,android,SwingU: Golf GPS Range Finder,1,2025,year,25.0,25.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,1,2024,year,99.99,99.99,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,5,2024,year,19.99,19.99,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,2,2024,year,60.0,60.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,1,2021,month,10.0,120.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,3,2021,year,100.0,100.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,5,2021,year,100.0,100.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,5,2021,year,50.0,50.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,1,2021,year,15.0,15.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,1,2021,year,60.0,60.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,4,2020,month,10.0,120.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,5,2020,month,2.5,30.0,SwingU
+phone_only,android,SwingU: Golf GPS Range Finder,4,2020,year,24.99,24.99,SwingU
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2026,year,60.0,60.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2026,year,30.0,30.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,1,2026,year,30.0,30.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,3,2026,year,30.0,30.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2026,year,30.0,30.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,2,2025,year,50.0,50.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,4,2024,year,50.0,50.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,3,2022,month,20.0,240.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2022,year,30.0,30.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2022,year,20.0,20.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2021,year,19.99,19.99,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,1,2021,year,20.0,20.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2021,year,25.0,25.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,1,2021,year,20.0,20.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2020,year,20.0,20.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2020,month,10.0,120.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,5,2020,year,20.0,20.0,Golf Pad
+phone_only,android,Golf Pad: Golf GPS & Scorecard,1,2020,year,20.0,20.0,Golf Pad
+phone_only,android,Hole19 Golf GPS & Range Finder,5,2026,year,69.0,69.0,Hole19
+phone_only,android,Hole19 Golf GPS & Range Finder,4,2022,month,2.0,24.0,Hole19
+phone_only,android,Hole19 Golf GPS & Range Finder,3,2021,year,50.0,50.0,Hole19
+phone_only,android,Hole19 Golf GPS & Range Finder,2,2020,year,50.0,50.0,Hole19
+phone_only,android,GolfLogix Golf GPS + 3D Putts,1,2023,year,19.99,19.99,GolfLogix
+phone_only,android,GolfLogix Golf GPS + 3D Putts,1,2022,year,50.0,50.0,GolfLogix
+phone_only,android,GolfLogix Golf GPS + 3D Putts,1,2020,month,3.99,47.88,GolfLogix
+phone_only,android,GolfLogix Golf GPS + 3D Putts,1,2020,month,12.0,144.0,GolfLogix
+phone_only,android,GHIN: Handicap Index® & GPS,1,2026,year,50.0,50.0,GHIN
+phone_only,android,GHIN: Handicap Index® & GPS,2,2023,year,40.0,40.0,GHIN
+phone_only,android,GHIN: Handicap Index® & GPS,1,2023,year,40.0,40.0,GHIN
+hardware,ios,Arccos Golf,3,2026,year,300.0,300.0,Arccos
+hardware,ios,Arccos Golf,2,2026,year,100.0,100.0,Arccos
+hardware,ios,Arccos Golf,1,2025,year,150.0,150.0,Arccos
+hardware,ios,Arccos Golf,1,2025,year,200.0,200.0,Arccos
+hardware,ios,Arccos Golf,5,2024,year,155.0,155.0,Arccos
+hardware,ios,Arccos Golf,1,2024,year,155.0,155.0,Arccos
+hardware,ios,Arccos Golf,1,2022,year,155.0,155.0,Arccos
+hardware,ios,Arccos Golf,1,2021,month,9.99,119.88,Arccos
+hardware,ios,Arccos Golf,2,2021,year,120.0,120.0,Arccos
+hardware,ios,Arccos Golf,3,2021,year,100.0,100.0,Arccos
+hardware,ios,Bushnell Golf Mobile,2,2026,year,100.0,100.0,Bushnell Golf Mobile
+hardware,ios,Blue Tees GAME: AI Golf GPS,2,2026,year,80.0,80.0,Blue Tees GAME
+hardware,ios,Blue Tees GAME: AI Golf GPS,1,2026,year,99.0,99.0,Blue Tees GAME
+hardware,ios,Blue Tees GAME: AI Golf GPS,1,2026,year,50.0,50.0,Blue Tees GAME
+hardware,ios,Blue Tees GAME: AI Golf GPS,1,2024,year,60.0,60.0,Blue Tees GAME
+hardware,ios,Garmin Golf,1,2026,year,100.0,100.0,Garmin
+hardware,ios,Garmin Golf,2,2024,month,10.0,120.0,Garmin
+hardware,ios,Garmin Golf,1,2023,month,10.0,120.0,Garmin
+hardware,ios,Garmin Golf,1,2023,year,100.0,100.0,Garmin
+hardware,ios,TAG Heuer Golf - GPS & 3D Maps,3,2026,year,50.0,50.0,TAG Heuer Golf
+phone_only,ios,18Birdies: Golf GPS Tracker,2,2026,year,99.0,99.0,18Birdies
+phone_only,ios,18Birdies: Golf GPS Tracker,2,2026,year,100.0,100.0,18Birdies
+phone_only,ios,18Birdies: Golf GPS Tracker,5,2026,year,100.0,100.0,18Birdies
+phone_only,ios,SwingU Golf GPS by Golf Genius,1,2026,year,99.0,99.0,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,3,2024,year,29.99,29.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,3,2024,year,99.99,99.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,2,2024,year,59.0,59.0,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,4,2024,year,19.99,19.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,4,2024,year,99.99,99.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,5,2024,year,15.0,15.0,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,2,2024,year,24.99,24.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,3,2024,year,25.0,25.0,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,1,2024,year,24.99,24.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,1,2024,year,99.99,99.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,2,2024,year,100.0,100.0,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,1,2024,year,23.99,23.99,SwingU
+phone_only,ios,SwingU Golf GPS by Golf Genius,1,2024,year,99.99,99.99,SwingU
+phone_only,ios,GolfLogix: 3D Golf GPS,1,2026,year,49.99,49.99,GolfLogix
+phone_only,ios,GolfLogix: 3D Golf GPS,1,2025,year,70.0,70.0,GolfLogix
+phone_only,ios,GolfLogix: 3D Golf GPS,1,2024,year,50.0,50.0,GolfLogix
+phone_only,ios,GolfLogix: 3D Golf GPS,4,2023,year,60.0,60.0,GolfLogix
+phone_only,ios,Golfshot Golf GPS Range Finder,1,2026,year,99.0,99.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,1,2026,year,99.0,99.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,1,2026,year,99.0,99.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,1,2025,month,15.0,180.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,3,2025,year,49.0,49.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,3,2025,month,15.0,180.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,1,2025,month,6.99,83.88,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,2,2024,month,15.0,180.0,Golfshot
+phone_only,ios,Golfshot Golf GPS Range Finder,2,2024,month,20.0,240.0,Golfshot
+phone_only,ios,TheGrint: Golf Handicap,4,2024,year,40.0,40.0,TheGrint
+phone_only,ios,TheGrint: Golf Handicap,4,2024,year,60.0,60.0,TheGrint
+phone_only,ios,Golf Pad GPS Range Finder,1,2024,year,30.0,30.0,Golf Pad
+phone_only,ios,Golf Pad GPS Range Finder,5,2023,year,30.0,30.0,Golf Pad
+phone_only,ios,Golf Pad GPS Range Finder,5,2022,year,19.99,19.99,Golf Pad
+phone_only,ios,Golf Pad GPS Range Finder,3,2022,year,19.99,19.99,Golf Pad
+phone_only,ios,Golf Pad GPS Range Finder,5,2020,year,20.0,20.0,Golf Pad
+phone_only,ios,GHIN: Handicap Index® & GPS,3,2026,year,40.0,40.0,GHIN
+phone_only,ios,GHIN: Handicap Index® & GPS,2,2025,year,49.0,49.0,GHIN
+phone_only,ios,GHIN: Handicap Index® & GPS,2,2024,year,60.0,60.0,GHIN
+phone_only,ios,GHIN: Handicap Index® & GPS,1,2023,year,40.0,40.0,GHIN
