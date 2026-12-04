@@ -15,8 +15,7 @@ apps), so a missing update marks an app whose developer has likely moved on.
 Caveats: the 2021 definition is title-based ("golf" in the title), today's is golf GPS; and AI-built apps
 may be abandoned faster than 2021 apps, so the forecast is likely an upper bound.
 
-Outputs: figures/eda/survival_forecast.png, data/processed/survival_forecast.csv,
-         data/processed/new_entrant_health.csv
+Outputs: figures/eda/survival_forecast.png, data/processed/survival_forecast.csv
 Run: uv run python src/survival_forecast.py
 """
 
