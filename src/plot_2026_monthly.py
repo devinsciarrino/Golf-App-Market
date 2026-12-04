@@ -3,21 +3,24 @@ against the previous year's monthly average.
 Run: uv run python src/plot_2026_monthly.py  ->  figures/golf_gps_2026_monthly.png
 """
 
+import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
+import plotly.graph_objects as go
+
+sys.path.insert(0, str(Path(__file__).parent))
+import flow_theme as ft  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 YEAR = 2026
-IOS, ANDROID = "#257de0", "#f47230"  # categorical slots 1, 2
-TEXT, TEXT_2 = "#191919", "#666666"
+IOS, ANDROID = ft.NEON, "#6f9e2a"  # one hue, two steps: both stores are independent phone apps
 # Milestones: (date, label, label height as a share of the tallest bar, color).
-# A month's bar spans x = month ± 0.5. Author's own milestones in black, outside events in gray.
+# A month's bar spans x = month ± 0.5. Author's own milestones in full white, outside events dimmer.
 MILESTONES = [
-    (pd.Timestamp(2026, 3, 1), "Started building my app\n(March)", 1.17, TEXT),
-    (pd.Timestamp(2026, 4, 16), "Claude Opus 4.7 (Apr 16) +\nClaude Design (Apr 17)", 0.80, TEXT_2),
-    (pd.Timestamp(2026, 11, 26), "Released my app\n(Thanksgiving, Nov 26)", 1.17, TEXT),
+    (pd.Timestamp(2026, 3, 1), "STARTED BUILDING MY APP<br>MARCH", 1.16, ft.TEXT),
+    (pd.Timestamp(2026, 4, 16), "CLAUDE OPUS 4.7 (APR 16) +<br>CLAUDE DESIGN (APR 17)", 0.86, ft.TEXT_DIM),
+    (pd.Timestamp(2026, 11, 26), "RELEASED MY APP<br>THANKSGIVING, NOV 26", 1.16, ft.TEXT),
 ]
 
 df = pd.read_csv(ROOT / "data/processed/apps.csv", parse_dates=["released"])
@@ -29,36 +32,29 @@ prev_avg = (ind.released.dt.year == YEAR - 1).sum() / 12
 club_avg = (df.is_club_app & (df.released.dt.year == YEAR)).sum() / len(m)
 total = m.sum(axis=1)
 
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 11})
-fig, ax = plt.subplots(figsize=(10, 5.6), dpi=200)
-x = m.index
-ax.bar(x, m.ios, width=0.68, color=IOS, edgecolor="white", linewidth=1.5, label="App Store")
-ax.bar(x, m.android, bottom=m.ios, width=0.68, color=ANDROID, edgecolor="white", linewidth=1.5, label="Google Play")
+x = list(m.index)
+growth = total[max(x)] / total[min(x)]
+fig = go.Figure()
+gap = dict(width=2, color=ft.NAVY_950)
+fig.add_bar(x=x, y=m.ios, name="App Store", marker=dict(color=IOS, line=gap),
+            hovertemplate="%{customdata}: %{y} on the App Store<extra></extra>",
+            customdata=[pd.Timestamp(YEAR, mo, 1).strftime("%b") for mo in x])
+fig.add_bar(x=x, y=m.android, name="Google Play", marker=dict(color=ANDROID, line=gap),
+            hovertemplate="%{customdata}: %{y} on Google Play<extra></extra>",
+            customdata=[pd.Timestamp(YEAR, mo, 1).strftime("%b") for mo in x])
+# legend entry for the dashed average line
+fig.add_scatter(x=[None], y=[None], mode="lines", name=f"{YEAR - 1} monthly average ({prev_avg:.0f})",
+                line=dict(color=ft.TEXT_DIM, width=1.5, dash="dot"))
+fig.add_shape(type="line", x0=0, x1=1, xref="paper", y0=prev_avg, y1=prev_avg,
+              line=dict(color=ft.TEXT_DIM, width=1.5, dash="dot"))
+fig.update_layout(barmode="stack", bargap=0.28)
+fig.update_xaxes(tickvals=x, ticktext=[pd.Timestamp(YEAR, mo, 1).strftime("%b").upper() for mo in x],
+                 range=[min(x) - 0.6, max(x) + 0.6], showgrid=False, showline=True)
+fig.update_yaxes(range=[0, total.max() * 1.3])
 
 # selective direct labels: first month, peak month, last full month
-for mo in sorted({x.min(), total.idxmax(), x.max()}):
-    ax.text(mo, total[mo] + 1, f"{total[mo]}", ha="center", va="bottom", color=TEXT, fontsize=11, fontweight="bold")
-
-ax.axhline(prev_avg, color=TEXT_2, linewidth=1, linestyle=(0, (3, 3)),
-           label=f"{YEAR - 1} monthly average ({prev_avg:.0f})")
-
-growth = total[x.max()] / total[x.min()]
-ax.set_title(f"Independent golf GPS app releases grew ~{growth:.0f}× during {YEAR}", loc="left", fontsize=14,
-             fontweight="bold", color=TEXT, pad=26)
-ax.text(0, 1.02, f"New independent golf GPS apps per month, US App Store + Google Play "
-        f"(Jan–{pd.Timestamp(YEAR, x.max(), 1):%b} {YEAR})", transform=ax.transAxes, color=TEXT_2, fontsize=10)
-ax.set_xticks(x)
-ax.set_xticklabels([pd.Timestamp(YEAR, mo, 1).strftime("%b") for mo in x], color=TEXT_2)
-ax.tick_params(axis="y", colors=TEXT_2, length=0)
-ax.tick_params(axis="x", length=0)
-ax.yaxis.grid(True, color="#e6e6e6", linewidth=0.8)
-ax.set_axisbelow(True)
-for s in ("top", "right", "left"):
-    ax.spines[s].set_visible(False)
-ax.spines["bottom"].set_color("#bdbdbd")
-ax.set_ylabel("Apps released", color=TEXT_2)
-ax.set_ylim(0, total.max() * 1.38)
-ax.legend(loc="upper left", frameon=False, fontsize=10, labelcolor=TEXT, ncol=3)
+for mo in sorted({min(x), total.idxmax(), max(x)}):
+    ft.end_label(fig, mo, total[mo], f"{total[mo]}", color=ft.TEXT, yanchor="bottom", yshift=4)
 
 
 def date_x(d: pd.Timestamp) -> float:
@@ -67,16 +63,17 @@ def date_x(d: pd.Timestamp) -> float:
 
 for d, label, h, color in MILESTONES:
     xd = date_x(d)
-    right_side = xd < (x.min() + x.max()) / 2
-    ax.axvline(xd, color=color, linewidth=1.5, ymax=0.86)
-    ax.text(xd + (0.12 if right_side else -0.12), total.max() * h, label, color=color, fontsize=9.5,
-            ha="left" if right_side else "right", va="bottom",
-            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
-fig.text(0.01, 0.012, f"Excludes single-course/club apps (~{club_avg:.0f}/month, flat). Apps still listed on "
-         f"{last:%b %-d, %Y}.\n{YEAR} apps have had little time to be removed, so earlier months are slightly "
-         f"undercounted.", color=TEXT_2, fontsize=8.5)
-fig.tight_layout(rect=(0, 0.06, 1, 1))
-out = ROOT / "figures/golf_gps_2026_monthly.png"
-fig.savefig(out, facecolor="white")
-print(f"saved {out}")
+    right_side = xd < (min(x) + max(x)) / 2
+    fig.add_shape(type="line", x0=xd, x1=xd, y0=0, y1=total.max() * (h + 0.1), line=dict(color=color, width=1.5))
+    fig.add_annotation(x=xd, y=total.max() * h, text=label, showarrow=False, align="left" if right_side else "right",
+                       xanchor="left" if right_side else "right", yanchor="bottom", xshift=8 if right_side else -8,
+                       bgcolor=ft.NAVY_950, font=dict(family=ft.MONO, size=12, color=color))
+
+ft.frame(fig, f"Independent golf GPS app releases grew ~{growth:.0f}× during {YEAR}",
+         f"New independent golf GPS apps per month, US App Store + Google Play "
+         f"(Jan–{pd.Timestamp(YEAR, max(x), 1):%b} {YEAR})",
+         note=f"Excludes single-course/club apps (~{club_avg:.0f}/month, flat). Apps still listed on "
+              f"{last:%b %-d, %Y}; {YEAR} apps have had little time to be removed, so earlier months are slightly "
+              "undercounted.", plot_height=440)
+ft.save(fig, ROOT / "figures/golf_gps_2026_monthly.png")
 print(m.assign(total=total).to_string())

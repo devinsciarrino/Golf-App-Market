@@ -17,11 +17,11 @@ import re
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eda_reviews import FIG, GRID, OUT, PHONE, TEXT, TEXT_2, style, titles  # noqa: E402
+import flow_theme as ft  # noqa: E402
+from eda_reviews import FIG, OUT, PHONE  # noqa: E402
 
 GREENS = re.compile(
     r"\b3[\s-]?d\b[^.!?]{0,40}\b(green|putt)|\b(green|putt)s?[^.!?]{0,40}\b3[\s-]?d\b|"
@@ -85,39 +85,26 @@ def stances(r: pd.DataFrame) -> pd.DataFrame:
 
 
 def fig_mentions(rates: pd.Series) -> None:
-    fig, ax = plt.subplots(figsize=(9, 0.45 * len(rates) + 1.8), dpi=200)
-    colors = [PHONE if k == "Green reading / 3D greens" else "#b9c7d8" for k in rates.index]
-    ax.barh(range(len(rates)), rates.values, color=colors, height=0.62, edgecolor="white", linewidth=1)
-    for i, v in enumerate(rates.values):
-        ax.text(v + 0.002, i, f"{v:.1%}", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(range(len(rates)))
-    ax.set_yticklabels(rates.index, color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    titles(fig, ax, "Green reading rarely comes up in reviews",
-           "Share of all reviews mentioning each feature; average across 2020+ app listings with 100+ reviews")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "greens_mentions.png", facecolor="white")
-    plt.close(fig)
+    r = rates.sort_values(ascending=False)
+    fig, h, left = ft.hbars(list(r.index), [("", r.values, ft.MUTED)], fmt=lambda v: f"{v:.1%}")
+    fig.data[0].marker.color = [PHONE if k == "Green reading / 3D greens" else ft.MUTED for k in r.index]
+    ft.frame(fig, "Green reading rarely comes up in reviews",
+             "Share of all reviews mentioning each feature; average across 2020+ app listings with 100+ reviews",
+             plot_height=h, left=left)
+    ft.save(fig, FIG / "greens_mentions.png")
 
 
 def fig_stance(m: pd.DataFrame) -> pd.Series:
     cols = ["Likes / uses it", "Paid / upgraded for it", "Not on my course", "Broken / locked out",
             "Wants it / missing", "Don't need it / slows play", "Needs an off switch (rules)"]
     s = m[cols].mean().sort_values()
-    fig, ax = plt.subplots(figsize=(9, 0.45 * len(s) + 1.8), dpi=200)
-    ax.barh(range(len(s)), s.values, color=PHONE, height=0.62, edgecolor="white", linewidth=1)
-    for i, (k, v) in enumerate(s.items()):
-        ax.text(v + 0.005, i, f"{v:.0%}  ({int(m[k].sum())})", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(range(len(s)))
-    ax.set_yticklabels(s.index, color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    titles(fig, ax, "When green reading comes up, it's often what people paid for",
-           f"What the {len(m)} reviews mentioning green maps / green reading say (keyword-tagged, can overlap)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "greens_stance.png", facecolor="white")
-    plt.close(fig)
+    d = s.iloc[::-1]
+    fig, h, left = ft.hbars(list(d.index), [("", d.values, PHONE)],
+                            label_texts=[[f"{v:.0%}  ({int(m[k].sum())})" for k, v in d.items()]])
+    ft.frame(fig, "When green reading comes up, it's often what people paid for",
+             f"What the {len(m)} reviews mentioning green maps / green reading say (keyword-tagged, can overlap)",
+             plot_height=h, left=left)
+    ft.save(fig, FIG / "greens_stance.png")
     return s
 
 

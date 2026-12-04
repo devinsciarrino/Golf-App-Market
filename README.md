@@ -157,7 +157,8 @@ uvx --with six kaggle datasets download gauthamp10/apple-appstore-apps -p data/r
 uv run python src/survivorship.py all
 ```
 
-Then any analysis or figure script, for example `uv run python src/eda_reviews.py`:
+Then any analysis or figure script, for example `uv run python src/eda_reviews.py`. Charts are drawn with Plotly
+in a shared style (`src/flow_theme.py`) and saved as PNGs through Kaleido, which needs Google Chrome installed.
 
 | Script | Output |
 | --- | --- |

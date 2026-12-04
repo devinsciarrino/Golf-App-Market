@@ -15,12 +15,13 @@ import re
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
+import plotly.graph_objects as go
 
 sys.path.insert(0, str(Path(__file__).parent))
 from aspects import ASPECT_RES, PRAISE, tag_praise  # noqa: E402
-from eda_reviews import FIG, GROUP_COLOR, GROUP_LABEL, GRID, HW, OUT, PHONE, TEXT, TEXT_2, style, titles  # noqa: E402
+import flow_theme as ft  # noqa: E402
+from eda_reviews import FIG, GROUP_COLOR, GROUP_LABEL, HW, OUT, PHONE  # noqa: E402
 
 PAID = r"(paid|pay(ing)? for|premium|subscri|\bpro\b|upgrade|plus|gold|member)"
 BROKEN = r"(bug|crash|does(n'?t| not) work|not working|broken|slow|won'?t|glitch|lost|freez|issue|problem|fails?)"
@@ -72,26 +73,13 @@ def subthemes(r: pd.DataFrame) -> pd.DataFrame:
 
 
 def fig_subthemes(s: pd.DataFrame) -> None:
-    d = s.drop("(none matched)").sort_values("phone_only")
-    fig, ax = plt.subplots(figsize=(9, 0.5 * len(d) + 1.9), dpi=200)
-    h, y = 0.38, range(len(d))
-    ax.barh([i + h / 2 for i in y], d.phone_only, height=h, color=PHONE, edgecolor="white", linewidth=1,
-            label="Phone-only apps")
-    ax.barh([i - h / 2 for i in y], d.hardware, height=h, color=HW, edgecolor="white", linewidth=1,
-            label="Hardware companion apps")
-    for i, (a, b) in enumerate(zip(d.phone_only, d.hardware)):
-        ax.text(a + 0.004, i + h / 2, f"{a:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-        ax.text(b + 0.004, i - h / 2, f"{b:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels([SUB_LABEL[k] for k in d.index], color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
-    titles(fig, ax, "Price anger is mostly about how apps charge, not how much",
-           "Share of 1–2 star reviews that mention price, by what they complain about; average across apps")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "price_complaint_types.png", facecolor="white")
-    plt.close(fig)
+    d = s.drop("(none matched)").sort_values("phone_only", ascending=False)
+    fig, h, left = ft.hbars(list(d.index), [("Phone-only apps", d.phone_only, PHONE),
+                                            ("Hardware companion apps", d.hardware, HW)], display=SUB_LABEL)
+    ft.frame(fig, "Price anger is mostly about how apps charge, not how much",
+             "Share of 1–2 star reviews that mention price, by what they complain about; average across apps",
+             plot_height=h, left=left)
+    ft.save(fig, FIG / "price_complaint_types.png")
 
 
 def rates(r: pd.DataFrame) -> pd.DataFrame:
@@ -107,25 +95,13 @@ def rates(r: pd.DataFrame) -> pd.DataFrame:
 
 
 def fig_trend(t: pd.DataFrame) -> None:
-    fig, ax = plt.subplots(figsize=(9, 4.6), dpi=200)
-    for g in ("phone_only", "hardware"):
-        ax.plot(t.index, t[g], color=GROUP_COLOR[g], linewidth=2, marker="o", markersize=7,
-                markeredgecolor="white", markeredgewidth=2)
-        ax.text(t.index[-1] + 0.12, t[g].iloc[-1], f"{GROUP_LABEL[g]}  {t[g].iloc[-1]:.1%}", va="center",
-                color=TEXT, fontsize=9.5)
-        ax.text(t.index[0] - 0.12, t[g].iloc[0], f"{t[g].iloc[0]:.1%}", va="center", ha="right", color=TEXT_2,
-                fontsize=9)
-    ax.set_ylim(0, max(t.max()) * 1.25)
-    ax.set_xlim(t.index[0] - 0.7, t.index[-1] + 1.9)
-    ax.set_xticks(t.index)
-    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax, "y")
-    titles(fig, ax, "Price complaints crept up for phone apps, then jumped for hardware in 2026",
-           "Share of written Google Play reviews that are 1–2 stars and mention price; average across apps. "
-           "2026 jump: Bushnell went paid")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "price_complaint_trend.png", facecolor="white")
-    plt.close(fig)
+    fig = ft.year_lines(t, [(g, GROUP_LABEL[g], GROUP_COLOR[g]) for g in ("phone_only", "hardware")],
+                        fmt=lambda v: f"{v:.1%}", tickformat=".0%")
+    fig.update_yaxes(range=[0, max(t.max()) * 1.25])
+    ft.frame(fig, "Price complaints crept up for phone apps, then jumped for hardware in 2026",
+             "Share of written Google Play reviews that are 1–2 stars and mention price; average across apps. "
+             "2026 jump: Bushnell went paid", plot_height=360, left=30)
+    ft.save(fig, FIG / "price_complaint_trend.png")
 
 
 def stated_prices(r: pd.DataFrame) -> pd.DataFrame:
@@ -146,28 +122,28 @@ def stated_prices(r: pd.DataFrame) -> pd.DataFrame:
 
 def fig_prices(d: pd.DataFrame) -> None:
     s = d.groupby(["group", "brand"]).annualized.agg(["median", "size"]).reset_index()
-    s = s[s["size"] >= 4].sort_values("median")
-    fig, ax = plt.subplots(figsize=(9, 0.42 * len(s) + 1.9), dpi=200)
-    for i, row in enumerate(s.itertuples()):
-        pts = d[(d.brand == row.brand) & (d.group == row.group)].annualized
-        ax.scatter(pts, [i] * len(pts), s=18, color=GROUP_COLOR[row.group], alpha=0.35, linewidth=0)
-        ax.scatter(row.median, i, s=80, color=GROUP_COLOR[row.group], edgecolor="white", linewidth=2, zorder=3)
-        ax.text(415, i, f"\\${row.median:.0f}  (n={row.size})", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(range(len(s)))
-    ax.set_yticklabels(s.brand, color=TEXT)
-    ax.set_xlim(0, 480)
-    ax.set_xticks(range(0, 401, 50))
-    ax.xaxis.set_major_formatter(lambda v, _: f"\\${v:.0f}")
-    ax.set_xlabel("Price per year stated in review (monthly × 12)", color=TEXT_2)
-    style(ax)
+    s = s[s["size"] >= 4].sort_values("median", ascending=False)
+    fig = go.Figure()
     for g in ("phone_only", "hardware"):
-        ax.scatter([], [], s=80, color=GROUP_COLOR[g], label=GROUP_LABEL[g] + " (median)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=2, frameon=False, fontsize=9)
-    titles(fig, ax, "What reviewers say they pay: most phone apps \\$30–60/yr, hardware \\$100+",
-           "Dollar amounts per year or month quoted in price-related reviews, 2020–2026 (apps with 4+ quotes)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "price_stated.png", facecolor="white")
-    plt.close(fig)
+        pts = d[d.group == g].merge(s[s.group == g][["brand"]], on="brand")
+        fig.add_scatter(x=pts.annualized, y=pts.brand, mode="markers", showlegend=False, hoverinfo="skip",
+                        marker=dict(size=8, color=GROUP_COLOR[g], opacity=0.35, line=dict(width=0)))
+        m = s[s.group == g]
+        fig.add_scatter(x=m["median"], y=m.brand, mode="markers", name=GROUP_LABEL[g] + " (median)",
+                        marker=dict(size=15, color=GROUP_COLOR[g], line=dict(width=2, color=ft.NAVY_950)),
+                        hovertemplate="%{y}: median $%{x:.0f}/yr<extra></extra>")
+    for row in s.itertuples():
+        ft.end_label(fig, 1, row.brand, f"${row.median:.0f}  n={row.size}", xref="paper", xanchor="left",
+                     xshift=12)
+    fig.update_yaxes(categoryorder="array", categoryarray=list(reversed(list(s.brand))), showgrid=False,
+                     tickfont=dict(family=ft.SANS, size=15, color=ft.TEXT), ticksuffix="  ")
+    fig.update_xaxes(range=[0, 410], tickvals=list(range(0, 401, 50)),
+                     ticktext=[f"&#36;{v}" for v in range(0, 401, 50)], showline=True,
+                     title=dict(text=ft.mono("Price per year stated in review (monthly × 12)"), standoff=14))
+    ft.frame(fig, "What reviewers say they pay: most phone apps $30–60/yr, hardware $100+",
+             "Dollar amounts per year or month quoted in price-related reviews, 2020–2026 (apps with 4+ quotes)",
+             plot_height=len(s) * 46, left=ft.label_width(s.brand), right=130, xlabels=70)
+    ft.save(fig, FIG / "price_stated.png")
 
 
 def worth_paying_for(r: pd.DataFrame) -> pd.DataFrame:
