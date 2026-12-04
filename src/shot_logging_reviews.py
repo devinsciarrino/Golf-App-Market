@@ -16,11 +16,11 @@ import re
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eda_reviews import FIG, HW, OUT, PHONE, TEXT, TEXT_2, style, titles  # noqa: E402
+import flow_theme as ft  # noqa: E402
+from eda_reviews import FIG, HW, OUT, PHONE  # noqa: E402
 
 SHOT = re.compile(
     r"shot ?track|track(ing|s)? (my |every |each |all |your )?(shots?|clubs?)|club ?track|"
@@ -85,29 +85,13 @@ def summary(r: pd.DataFrame) -> pd.DataFrame:
 
 
 def fig_themes(s: pd.DataFrame) -> None:
-    d = s[["manual", "auto"]].sort_values("manual")
-    fig, ax = plt.subplots(figsize=(9, 0.5 * len(d) + 1.9), dpi=200)
-    h = 0.38
-    y = range(len(d))
-    ax.barh([i + h / 2 for i in y], d.manual, height=h, color=PHONE, edgecolor="white", linewidth=1,
-            label="Phone apps, manual logging")
-    ax.barh([i - h / 2 for i in y], d.auto, height=h, color=HW, edgecolor="white", linewidth=1,
-            label="Hardware, automatic (Garmin, Arccos, Shot Scope)")
-    for i, (a, b) in enumerate(zip(d.manual, d.auto)):
-        ax.text(a + 0.004, i + h / 2, f"{a:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-        ax.text(b + 0.004, i - h / 2, f"{b:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels(d.index, color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles[::-1], labels[::-1], loc="lower right", frameon=False, fontsize=9)
-    titles(fig, ax, "Automatic tracking doesn't remove the work: users fix missed shots by hand",
-           "Share of reviews mentioning shot tracking that raise each theme; average across apps "
-           "(keyword-tagged, can overlap)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "shot_logging_themes.png", facecolor="white")
-    plt.close(fig)
+    d = s[["manual", "auto"]].sort_values("manual", ascending=False)
+    fig, h, left = ft.hbars(list(d.index), [("Phone apps, manual logging", d.manual, PHONE),
+                                            ("Hardware, automatic (Garmin, Arccos, Shot Scope)", d.auto, HW)])
+    ft.frame(fig, "Automatic tracking doesn't remove the work: users fix missed shots by hand",
+             "Share of reviews mentioning shot tracking that raise each theme; average across apps "
+             "(keyword-tagged, can overlap)", plot_height=h, left=left)
+    ft.save(fig, FIG / "shot_logging_themes.png")
 
 
 def main() -> None:

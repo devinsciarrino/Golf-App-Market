@@ -17,12 +17,12 @@ import re
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
 from aspects import PRAISE, tag_praise  # noqa: E402
-from eda_reviews import FIG, GRID, HW, OUT, PHONE, TEXT, TEXT_2, style, titles  # noqa: E402
+import flow_theme as ft  # noqa: E402
+from eda_reviews import FIG, HW, OUT, PHONE  # noqa: E402
 
 TOP_MIN_RATING, TOP_MIN_REVIEWS, MIN_WORDS = 4.0, 100, 5
 PRAISE_LABEL = {
@@ -62,28 +62,14 @@ def summarize(p: pd.DataFrame) -> pd.DataFrame:
 
 
 def fig_praise(s: pd.DataFrame) -> None:
-    d = s[["top_rated", "hardware"]].sort_values("top_rated")
+    d = s[["top_rated", "hardware"]].sort_values("top_rated", ascending=False)
     d = d[d.max(axis=1) >= 0.015]
-    fig, ax = plt.subplots(figsize=(9, 0.42 * len(d) + 1.9), dpi=200)
-    h = 0.38
-    y = range(len(d))
-    ax.barh([i + h / 2 for i in y], d.top_rated, height=h, color=PHONE, edgecolor="white", linewidth=1,
-            label="Top-rated phone-only apps")
-    ax.barh([i - h / 2 for i in y], d.hardware, height=h, color=HW, edgecolor="white", linewidth=1,
-            label="Hardware companion apps")
-    for i, (a, b) in enumerate(zip(d.top_rated, d.hardware)):
-        ax.text(a + 0.003, i + h / 2, f"{a:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-        ax.text(b + 0.003, i - h / 2, f"{b:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels([PRAISE_LABEL[k] for k in d.index], color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
-    titles(fig, ax, "Top apps are praised for being easy, accurate and free",
-           "Share of 4–5 star reviews (5+ words) mentioning each theme; average across apps (keyword-tagged)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "praise_themes.png", facecolor="white")
-    plt.close(fig)
+    fig, h, left = ft.hbars(list(d.index), [("Top-rated phone-only apps", d.top_rated, PHONE),
+                                            ("Hardware companion apps", d.hardware, HW)], display=PRAISE_LABEL)
+    ft.frame(fig, "Top apps are praised for being easy, accurate and free",
+             "Share of 4–5 star reviews (5+ words) mentioning each theme; average across apps (keyword-tagged)",
+             plot_height=h, left=left)
+    ft.save(fig, FIG / "praise_themes.png")
 
 
 def quotes(p: pd.DataFrame, per_theme: int = 5) -> pd.DataFrame:

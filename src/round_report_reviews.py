@@ -15,11 +15,11 @@ import re
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eda_reviews import FIG, HW, OUT, PHONE, TEXT, TEXT_2, style, titles  # noqa: E402
+import flow_theme as ft  # noqa: E402
+from eda_reviews import FIG, HW, OUT, PHONE  # noqa: E402
 
 AFTER = re.compile(
     r"post[\s-]?round|after (the|each|every|a|my|your) (round|game)|(round|game) (summary|summaries|report|recap|"
@@ -68,28 +68,13 @@ def fig_themes(m: pd.DataFrame) -> pd.DataFrame:
     d = m[m.group != "new_entrant_2025plus"]
     s = d.groupby("group")[list(THEMES)].mean().T[["phone_only", "hardware"]].sort_values("phone_only")
     n = d.group.value_counts()
-    fig, ax = plt.subplots(figsize=(9, 0.5 * len(s) + 1.9), dpi=200)
-    h = 0.38
-    y = range(len(s))
-    ax.barh([i + h / 2 for i in y], s.phone_only, height=h, color=PHONE, edgecolor="white", linewidth=1,
-            label=f"Phone-only apps ({n['phone_only']} reviews)")
-    ax.barh([i - h / 2 for i in y], s.hardware, height=h, color=HW, edgecolor="white", linewidth=1,
-            label=f"Hardware companion apps ({n['hardware']} reviews)")
-    for i, (a, b) in enumerate(zip(s.phone_only, s.hardware)):
-        ax.text(a + 0.005, i + h / 2, f"{a:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-        ax.text(b + 0.005, i - h / 2, f"{b:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels(s.index, color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles[::-1], labels[::-1], loc="lower right", frameon=False, fontsize=9)
-    titles(fig, ax, "People like reviewing a round, but hardware users spend it fixing data",
-           "Share of reviews mentioning the post-round experience that raise each theme "
-           "(keyword-tagged, can overlap)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "round_report_themes.png", facecolor="white")
-    plt.close(fig)
+    d = s.iloc[::-1]  # largest first
+    fig, h, left = ft.hbars(list(d.index), [(f"Phone-only apps ({n['phone_only']} reviews)", d.phone_only, PHONE),
+                                            (f"Hardware companion apps ({n['hardware']} reviews)", d.hardware, HW)])
+    ft.frame(fig, "People like reviewing a round, but hardware users spend it fixing data",
+             "Share of reviews mentioning the post-round experience that raise each theme "
+             "(keyword-tagged, can overlap)", plot_height=h, left=left)
+    ft.save(fig, FIG / "round_report_themes.png")
     return s
 
 

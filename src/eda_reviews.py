@@ -15,19 +15,20 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
+import plotly.graph_objects as go
 
 sys.path.insert(0, str(Path(__file__).parent))
 from aspects import ASPECTS, tag  # noqa: E402
+import flow_theme as ft  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "figures" / "eda"
 OUT = ROOT / "data" / "processed"
-PHONE, HW, NEW = "#257de0", "#f47230", "#00b894"  # categorical slots 1-3
+PHONE, HW, NEW = ft.NEON, ft.AMBER, ft.BLUE  # fixed meanings, see flow_theme
 GROUP_COLOR = {"phone_only": PHONE, "hardware": HW, "new_entrant_2025plus": NEW}
 GROUP_LABEL = {"phone_only": "Phone-only", "hardware": "Hardware companion", "new_entrant_2025plus": "New (2025+)"}
-TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
+TEXT, TEXT_2 = ft.TEXT, ft.TEXT_DIM
 ASPECT_LABEL = {
     "hardware_sensors": "Sensors / pairing / sync", "bugs_crashes": "Bugs & crashes",
     "price_subscription": "Price & subscription", "watch": "Watch", "update_regression": "Broken by update",
@@ -37,25 +38,6 @@ ASPECT_LABEL = {
     "course_coverage": "Course coverage", "ai_caddie": "AI caddie", "social_friends": "Social / games",
     "ads": "Ads",
 }
-
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 10.5})
-
-
-def style(ax, grid_axis="x"):
-    for s in ("top", "right", "left"):
-        ax.spines[s].set_visible(False)
-    ax.spines["bottom"].set_color("#bdbdbd")
-    ax.tick_params(colors=TEXT_2, length=0)
-    (ax.xaxis if grid_axis == "x" else ax.yaxis).grid(True, color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-
-
-def titles(fig, ax, title, subtitle):
-    """Title + subtitle anchored to the figure's left edge, at fixed offsets above the plot area."""
-    xy = dict(xy=(0.015, 1), xycoords=("figure fraction", "axes fraction"), textcoords="offset points", ha="left")
-    ax.annotate(title, xytext=(0, 30), fontsize=13.5, fontweight="bold", color=TEXT, **xy)
-    ax.annotate(subtitle, xytext=(0, 12), fontsize=9.5, color=TEXT_2, **xy)
-
 
 def load() -> pd.DataFrame:
     r = pd.read_parquet(OUT / "reviews.parquet")
@@ -68,28 +50,29 @@ def load() -> pd.DataFrame:
 def fig_app_ratings(r: pd.DataFrame) -> None:
     """Dot plot: mean written-review rating per app (both stores pooled), colored by group."""
     a = (r.groupby(["group", "store", "app"]).agg(n=("rating", "size"), mean=("rating", "mean")).reset_index())
-    a = a[a.n >= 30].sort_values("mean")
+    a = a[a.n >= 30].sort_values("mean", ascending=False)
     a["label"] = a.app.str.split(r"[:\-–]").str[0].str.strip() + a.store.map({"ios": " (iOS)", "android": " (Android)"})
-    fig, ax = plt.subplots(figsize=(9, 0.32 * len(a) + 1.6), dpi=200)
-    for i, row in enumerate(a.itertuples()):
-        ax.plot([1, row.mean], [i, i], color=GRID, linewidth=1.5, zorder=1)
-        ax.scatter(row.mean, i, s=70, color=GROUP_COLOR[row.group], edgecolor="white", linewidth=2, zorder=2)
-        ax.text(row.mean + 0.06, i, f"{row.mean:.1f}  (n={row.n:,})", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(range(len(a)))
-    ax.set_yticklabels(a.label, color=TEXT)
-    ax.set_xlim(1, 5.6)
-    ax.set_xticks([1, 2, 3, 4, 5])
-    ax.set_xlabel("Mean star rating of written reviews", color=TEXT_2)
-    style(ax)
+    fig = go.Figure()
     for g in ("phone_only", "hardware", "new_entrant_2025plus"):
-        if g in set(a.group):
-            ax.scatter([], [], s=70, color=GROUP_COLOR[g], label=GROUP_LABEL[g])
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
-    titles(fig, ax, "Hardware companion apps sit in the bottom half",
-           "Mean rating of written reviews per store listing (Android: since 2020; iOS: newest ≤500)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "app_ratings.png", facecolor="white")
-    plt.close(fig)
+        d = a[a.group == g]
+        if d.empty:
+            continue
+        fig.add_bar(y=d.label, x=d["mean"] - 1, base=1, orientation="h", width=0.12, showlegend=False,
+                    marker=dict(color=GROUP_COLOR[g], opacity=0.35, line=dict(width=0)), hoverinfo="skip")
+        fig.add_scatter(y=d.label, x=d["mean"], mode="markers+text", name=GROUP_LABEL[g],
+                        marker=dict(size=13, color=GROUP_COLOR[g], line=dict(width=2, color=ft.NAVY_950)),
+                        text=[f"{m:.1f}  n={n:,}" for m, n in zip(d["mean"], d.n)], textposition="middle right",
+                        textfont=dict(family=ft.MONO, size=12, color=TEXT_2), cliponaxis=False,
+                        hovertemplate="%{y}: %{x:.2f}<extra></extra>")
+    fig.update_yaxes(categoryorder="array", categoryarray=list(reversed(list(a.label))), showgrid=False,
+                     range=[-0.7, len(a) - 0.3],
+                     tickfont=dict(family=ft.SANS, size=15, color=TEXT), ticksuffix="  ")
+    fig.update_xaxes(range=[1, 5.4], tickvals=[1, 2, 3, 4, 5], showline=True,
+                     title=dict(text=ft.mono("Mean star rating of written reviews"), standoff=14))
+    ft.frame(fig, "Hardware companion apps sit in the bottom half",
+             "Mean rating of written reviews per store listing (Android: since 2020; iOS: newest ≤500)",
+             plot_height=len(a) * 30, left=ft.label_width(a.label), xlabels=70)
+    ft.save(fig, FIG / "app_ratings.png")
 
 
 def aspect_summary(r: pd.DataFrame) -> pd.DataFrame:
@@ -118,28 +101,13 @@ def aspect_summary(r: pd.DataFrame) -> pd.DataFrame:
 def fig_complaints(s: pd.DataFrame) -> None:
     """Paired bars: share of 1-2 star reviews mentioning each aspect, hardware vs phone-only."""
     p = s.pivot(index="aspect", columns="group", values="share_of_negative_reviews")
-    p = p[p.max(axis=1) >= 0.03].sort_values("hardware")
-    fig, ax = plt.subplots(figsize=(9, 0.42 * len(p) + 1.8), dpi=200)
-    y = range(len(p))
-    h = 0.38
-    ax.barh([i + h / 2 for i in y], p.hardware, height=h, color=HW, label="Hardware companion",
-            edgecolor="white", linewidth=1)
-    ax.barh([i - h / 2 for i in y], p.phone_only, height=h, color=PHONE, label="Phone-only",
-            edgecolor="white", linewidth=1)
-    for i, (hw, ph) in enumerate(zip(p.hardware, p.phone_only)):
-        ax.text(hw + 0.004, i + h / 2, f"{hw:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-        ax.text(ph + 0.004, i - h / 2, f"{ph:.0%}", va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels([ASPECT_LABEL[a] for a in p.index], color=TEXT)
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles[::-1], labels[::-1], loc="lower right", frameon=False, fontsize=9)
-    titles(fig, ax, "Hardware apps' complaints are about the hardware",
-           "Share of 1–2 star reviews mentioning each topic; average across apps (keyword-tagged, can overlap)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "complaint_drivers.png", facecolor="white")
-    plt.close(fig)
+    p = p[p.max(axis=1) >= 0.03].sort_values("hardware", ascending=False)
+    fig, h, left = ft.hbars(list(p.index), [("Hardware companion", p.hardware, HW), ("Phone-only", p.phone_only, PHONE)],
+                            display=ASPECT_LABEL)
+    ft.frame(fig, "Hardware apps' complaints are about the hardware",
+             "Share of 1–2 star reviews mentioning each topic; average across apps (keyword-tagged, can overlap)",
+             plot_height=h, left=left)
+    ft.save(fig, FIG / "complaint_drivers.png")
 
 
 def fig_trend(r: pd.DataFrame) -> None:
@@ -148,24 +116,12 @@ def fig_trend(r: pd.DataFrame) -> None:
     per_app = a.groupby(["group", "app", a.date.dt.year]).rating.agg(["mean", "size"]).reset_index()
     per_app = per_app[per_app["size"] >= 20]
     t = per_app.groupby(["date", "group"])["mean"].mean().unstack()
-    fig, ax = plt.subplots(figsize=(9, 4.8), dpi=200)
-    for g in ("phone_only", "hardware"):
-        ax.plot(t.index, t[g], color=GROUP_COLOR[g], linewidth=2, marker="o", markersize=7,
-                markeredgecolor="white", markeredgewidth=2)
-        ax.text(t.index[-1] + 0.12, t[g].iloc[-1], f"{GROUP_LABEL[g]}  {t[g].iloc[-1]:.2f}", va="center",
-                color=TEXT, fontsize=9.5)
-        ax.text(t.index[0] - 0.12, t[g].iloc[0], f"{t[g].iloc[0]:.2f}", va="center", ha="right",
-                color=TEXT_2, fontsize=9)
-    ax.set_ylim(1, 5)
-    ax.set_xlim(t.index[0] - 0.6, t.index[-1] + 1.9)
-    ax.set_xticks(t.index)
-    ax.set_ylabel("Mean star rating", color=TEXT_2)
-    style(ax, "y")
-    titles(fig, ax, "Hardware companion apps have trailed phone-only apps every year",
-           "Written Google Play reviews, mean rating averaged across apps (20+ reviews/yr; 2026 to Dec 1)")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
-    fig.savefig(FIG / "rating_trend_android.png", facecolor="white")
-    plt.close(fig)
+    fig = ft.year_lines(t, [(g, GROUP_LABEL[g], GROUP_COLOR[g]) for g in ("phone_only", "hardware")])
+    fig.update_yaxes(range=[1, 5], tickvals=[1, 2, 3, 4, 5], title=dict(text=ft.mono("Mean stars"), standoff=10))
+    ft.frame(fig, "Hardware companion apps have trailed phone-only apps every year",
+             "Written Google Play reviews, mean rating averaged across apps (20+ reviews/yr; 2026 to Dec 1)",
+             plot_height=360, left=60)
+    ft.save(fig, FIG / "rating_trend_android.png")
 
 
 def main() -> None:

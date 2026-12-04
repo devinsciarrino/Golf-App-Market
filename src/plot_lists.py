@@ -12,16 +12,16 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.patches import Circle
+import plotly.graph_objects as go
 
 sys.path.insert(0, str(Path(__file__).parent))
 from aspects import ASPECTS, PRAISE, tag, tag_praise  # noqa: E402
+import flow_theme as ft  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "processed"
-TEXT, TEXT_2, RULE = "#191919", "#666666", "#e6e6e6"
+TEXT, TEXT_2 = ft.TEXT, ft.TEXT_DIM
 
 
 def load() -> pd.DataFrame:
@@ -51,9 +51,27 @@ def praise_shares(r: pd.DataFrame) -> pd.Series:
     return p.groupby(["store", "app"])[list(PRAISE)].mean()[n >= 40].mean()
 
 
-def header(fig, title, subtitle):
-    fig.text(0.04, 0.965, title, fontsize=17, fontweight="bold", color=TEXT, va="top")
-    fig.text(0.04, 0.925, subtitle, fontsize=10.5, color=TEXT_2, va="top")
+class Canvas:
+    """A blank plot area addressed in px from its top-left, for list graphics framed like the charts."""
+
+    def __init__(self, height: int):
+        self.h, self.w = height, ft.WIDTH - 2 * ft.PAD
+        self.fig = go.Figure()
+        self.fig.update_xaxes(range=[0, self.w], visible=False)
+        self.fig.update_yaxes(range=[height, 0], visible=False)
+
+    def text(self, x, y, text, size=15, color=TEXT, weight=400, family=ft.SANS, xanchor="left", yanchor="top",
+             italic=False):
+        self.fig.add_annotation(x=x, y=y, text=f"<i>{text}</i>" if italic else text, showarrow=False,
+                                xanchor=xanchor, yanchor=yanchor, align=xanchor if xanchor != "center" else "center",
+                                font=dict(family=family, size=size, color=color, weight=weight))
+
+    def rule(self, y):
+        self.fig.add_shape(type="line", x0=0, x1=self.w, y0=y, y1=y, line=dict(color=ft.LINE, width=1))
+
+    def finish(self, title, subtitle, note, path):
+        ft.frame(self.fig, title, subtitle, note=note, plot_height=self.h, left=0, legend=False, xlabels=24)
+        ft.save(self.fig, path)
 
 
 def fig_complaints(c: pd.DataFrame) -> None:
@@ -79,29 +97,26 @@ def fig_complaints(c: pd.DataFrame) -> None:
          "Loyal users turn on an app after an update removes or breaks what they relied on.",
          "“Always worked good UNTIL this new update.” (Golfshot)"),
     ]
-    fig = plt.figure(figsize=(10, 9.4), dpi=200)
-    header(fig, "The top 5 complaints about golf GPS apps",
-           "Share of 1–2 star reviews mentioning each problem, averaged across 28 established app listings, 2020–2026")
-    top, step = 0.86, 0.163
+    row = 132
+    cv = Canvas(row * len(items))
     for i, (name, share, split, what, quote) in enumerate(items):
-        y = top - i * step
-        fig.patches.append(Circle((0.07, y - 0.022), 0.024, transform=fig.transFigure, facecolor=TEXT,
-                                  edgecolor="none"))
-        fig.text(0.07, y - 0.022, str(i + 1), ha="center", va="center", color="white", fontsize=14,
-                 fontweight="bold")
-        fig.text(0.125, y, name, fontsize=14, fontweight="bold", color=TEXT, va="top")
-        fig.text(0.125, y - 0.033, what, fontsize=10, color=TEXT, va="top")
-        fig.text(0.125, y - 0.06, quote, fontsize=9.5, color=TEXT_2, va="top", style="italic", wrap=True)
-        fig.text(0.96, y + 0.004, f"{share:.0%}", fontsize=24, fontweight="bold", color=TEXT, ha="right", va="top")
-        fig.text(0.96, y - 0.04, split, fontsize=8.5, color=TEXT_2, ha="right", va="top")
+        y = i * row + 18
+        cv.fig.add_shape(type="circle", x0=4, x1=48, y0=y, y1=y + 44, fillcolor=ft.NEON, line=dict(width=0))
+        cv.text(26, y + 22, str(i + 1), size=20, color=ft.NAVY_950, weight=700, family=ft.MONO, xanchor="center",
+                yanchor="middle")
+        cv.text(72, y - 2, name, size=21, weight=700)
+        cv.text(72, y + 32, what, size=15)
+        cv.text(72, y + 60, quote.replace("“", "“").replace("$", "&#36;"), size=14, color=TEXT_2, italic=True)
+        cv.text(cv.w, y - 6, f"{share:.0%}", size=40, color=ft.NEON, weight=700, family=ft.MONO, xanchor="right")
+        cv.text(cv.w, y + 50, ft.mono(split), size=11, color=TEXT_2, family=ft.MONO, xanchor="right")
         if i < len(items) - 1:
-            fig.lines.append(plt.Line2D([0.04, 0.96], [y - 0.122, y - 0.122], transform=fig.transFigure,
-                                        color=RULE, linewidth=1))
-    fig.text(0.04, 0.025, "Topics are keyword-tagged; a review can mention several. Pairing share is for the 12 hardware "
-             "companion listings\n(phone-only apps' matches there are mostly about phones and data connections).",
-             fontsize=8, color=TEXT_2)
-    fig.savefig(ROOT / "figures/top5_complaints.png", facecolor="white")
-    plt.close(fig)
+            cv.rule((i + 1) * row - 8)
+    cv.finish("The top 5 complaints about golf GPS apps",
+              "Share of 1–2 star reviews mentioning each problem, averaged across 28 established app listings, "
+              "2020–2026",
+              "Topics are keyword-tagged; a review can mention several. Pairing share is for the 12 hardware "
+              "companion listings (phone-only apps' matches there are mostly about phones and data connections).",
+              ROOT / "figures/top5_complaints.png")
 
 
 def fig_table_stakes(p: pd.Series, c: pd.DataFrame) -> None:
@@ -126,26 +141,23 @@ def fig_table_stakes(p: pd.Series, c: pd.DataFrame) -> None:
          f"bugs & crashes in {ph['bugs_crashes']:.0%} of 1–2 star reviews"),
     ]
     items.sort(key=lambda t: -p[t[0]])
-    fig = plt.figure(figsize=(10, 11), dpi=200)
-    header(fig, "The bare minimum to compete",
-           "What reviewers praise most in the top-rated phone apps, and what gets punished when it's missing")
-    top, step = 0.865, 0.1
+    row = 104
+    cv = Canvas(row * len(items))
     for i, (key, name, what, missing) in enumerate(items):
-        y = top - i * step
-        fig.text(0.04, y, name, fontsize=13.5, fontweight="bold", color=TEXT, va="top")
-        fig.text(0.04, y - 0.028, what, fontsize=9.8, color=TEXT, va="top")
-        fig.text(0.04, y - 0.053, "Without it: " + missing, fontsize=8.8, color=TEXT_2, va="top")
-        fig.text(0.96, y + 0.004, f"{p[key]:.0%}", fontsize=22, fontweight="bold", color=TEXT, ha="right", va="top")
-        fig.text(0.96, y - 0.04, "of praise", fontsize=8.5, color=TEXT_2, ha="right", va="top")
+        y = i * row + 14
+        cv.text(0, y - 2, name, size=20, weight=700)
+        cv.text(0, y + 30, what, size=15)
+        cv.text(0, y + 56, ft.mono("Without it: ") + missing, size=12, color=TEXT_2, family=ft.MONO)
+        cv.text(cv.w, y - 6, f"{p[key]:.0%}", size=36, color=ft.NEON, weight=700, family=ft.MONO, xanchor="right")
+        cv.text(cv.w, y + 42, "OF PRAISE", size=11, color=TEXT_2, family=ft.MONO, xanchor="right")
         if i < len(items) - 1:
-            fig.lines.append(plt.Line2D([0.04, 0.96], [y - 0.08, y - 0.08], transform=fig.transFigure,
-                                        color=RULE, linewidth=1))
-    fig.text(0.04, 0.025, "Share of 4–5 star reviews (5+ words) of top-rated phone apps (18Birdies, Golf Pad, SwingU, "
-             "TheGrint, mScorecard, GameBook) mentioning each\ntheme, keyword-tagged, averaged across apps; a review "
-             "can mention several. Complaint shares: phone-only apps' 1–2 star reviews.",
-             fontsize=8, color=TEXT_2)
-    fig.savefig(ROOT / "figures/table_stakes.png", facecolor="white")
-    plt.close(fig)
+            cv.rule((i + 1) * row - 8)
+    cv.finish("The bare minimum to compete",
+              "What reviewers praise most in the top-rated phone apps, and what gets punished when it's missing",
+              "Share of 4–5 star reviews (5+ words) of top-rated phone apps (18Birdies, Golf Pad, SwingU, TheGrint, "
+              "mScorecard, GameBook) mentioning each theme, keyword-tagged, averaged across apps; a review can "
+              "mention several. Complaint shares: phone-only apps' 1–2 star reviews.",
+              ROOT / "figures/table_stakes.png")
 
 
 def main() -> None:

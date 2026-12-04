@@ -25,11 +25,11 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eda_reviews import FIG, OUT, PHONE, TEXT, TEXT_2, style  # noqa: E402
+import flow_theme as ft  # noqa: E402
+from eda_reviews import FIG, OUT, PHONE  # noqa: E402
 from survivorship import KAGGLE, club_title_mask, golf_title_mask  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,28 +89,16 @@ def today() -> pd.DataFrame:
 
 
 def fig(rates: pd.DataFrame, now: pd.DataFrame, expected: float, n_all: int, n_young: int) -> None:
-    fig, ax = plt.subplots(figsize=(9, 5), dpi=200)
-    y = range(len(GROUPS))
-    ax.barh(y, rates.survival, color=PHONE, height=0.6, edgecolor="white", linewidth=1)
-    for i, g in enumerate(GROUPS):
-        ax.text(rates.survival[g] + 0.012, i,
-                f"{rates.survival[g]:.0%} survived  (n={rates.n[g]})   ·   today: {now.get(g, 0)} new apps",
-                va="center", fontsize=8.5, color=TEXT_2)
-    ax.set_yticks(list(y))
-    ax.set_yticklabels(GROUPS, color=TEXT)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 1.25)
-    ax.set_xticks([0, 0.25, 0.5, 0.75, 1])
-    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
-    style(ax)
-    fig.text(0.015, 0.97, f"About {expected / n_all:.0%} of the new wave should last 5 years: "
-             f"{expected:.0f} of {n_all} apps", fontsize=13.5, fontweight="bold", color=TEXT, va="top")
-    fig.text(0.015, 0.895, "Bars: share of 3–23-month-old golf apps in 2021 still listed in 2026, by early signals. "
-             "Right: today's iOS golf GPS apps from\n2025–26 that are 3+ months old. The total also counts "
-             f"Android (ratings only) and {n_young} apps under 3 months old.", fontsize=9, color=TEXT_2, va="top")
-    fig.tight_layout(rect=(0, 0, 1, 0.8))
-    fig.savefig(FIG / "survival_forecast.png", facecolor="white")
-    plt.close(fig)
+    fig, h, left = ft.hbars(GROUPS, [("", rates.survival, PHONE)], xmax=1.0, row_px=58,
+                            label_texts=[[f"{rates.survival[g]:.0%} survived  n={rates.n[g]}   ·   "
+                                          f"today: {now.get(g, 0)} new apps" for g in GROUPS]])
+    fig.update_xaxes(range=[0, 1.0], tickvals=[0, 0.25, 0.5, 0.75, 1])
+    ft.frame(fig, f"About {expected / n_all:.0%} of the new wave should last 5 years: {expected:.0f} of {n_all} apps",
+             "Share of 3–23-month-old golf apps in 2021 still listed in 2026, by early signals; "
+             "right: today's 3+ month-old iOS apps from 2025–26",
+             note=f"Total also counts Android apps (ratings only) and {n_young} apps under 3 months old. "
+                  "Signals predict survival; they don't cause it.", plot_height=h, left=left)
+    ft.save(fig, FIG / "survival_forecast.png")
 
 
 def main() -> None:

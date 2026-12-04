@@ -11,16 +11,19 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.patches import FancyArrowPatch, Rectangle
+import plotly.graph_objects as go
+
+sys.path.insert(0, str(Path(__file__).parent))
+import flow_theme as ft  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-PHONE, HW, NEW = "#257de0", "#f47230", "#00b894"
-TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
+PHONE, HW, NEW = ft.NEON, ft.AMBER, ft.BLUE
+TEXT, TEXT_2 = ft.TEXT, ft.TEXT_DIM
 
 HARDWARE = ["Phone only", "Smartwatch\n(one you may own)", "Golf device /\nwearable", "Sensors on\nevery club"]
 EFFORT = ["Score only\n(no shot tracking)", "Unlock, open the app,\ntap for each shot", "One tap per shot,\nno unlocking",
@@ -118,15 +121,15 @@ def main() -> None:
     miss = missed_shot_rates()
     print("Share of reviews mentioning missed shots / manual fixes:\n", (miss * 100).round(1).to_string())
 
-    fig, ax = plt.subplots(figsize=(11, 7.2), dpi=200)
-    ax.set_xlim(-0.5, 3.5)
-    ax.set_ylim(-0.5, 3.5)
+    fig = go.Figure()
     for v in np.arange(0.5, 3.5, 1):
-        ax.axvline(v, color=GRID, linewidth=1, zorder=0)
-        ax.axhline(v, color=GRID, linewidth=1, zorder=0)
+        fig.add_shape(type="line", x0=v, x1=v, y0=-0.5, y1=3.5, line=dict(color=ft.LINE, width=1), layer="below")
+        fig.add_shape(type="line", x0=-0.5, x1=3.5, y0=v, y1=v, line=dict(color=ft.LINE, width=1), layer="below")
     # the target niche: phone only, low effort
-    ax.add_patch(Rectangle((-0.5, 1.5), 1, 2, facecolor="#e8f1fc", edgecolor="none", zorder=0))
-    ax.text(-0.46, 3.42, "Low effort, no hardware", fontsize=9, color=PHONE, fontweight="bold", va="top")
+    fig.add_shape(type="rect", x0=-0.5, x1=0.5, y0=1.5, y1=3.5, fillcolor="rgba(182,255,60,0.07)",
+                  line=dict(color=ft.NEON_GLOW, width=1), layer="below")
+    fig.add_annotation(x=-0.46, y=3.44, text=ft.mono("Low effort, no hardware"), xanchor="left", yanchor="top",
+                       showarrow=False, font=dict(family=ft.MONO, size=12, color=PHONE, weight=700))
 
     # spread markers sharing a cell. Crowded cells: two columns, labels to the right of each marker.
     cells: dict = {}
@@ -161,68 +164,85 @@ def main() -> None:
                 label_side[p[0]] = "above" if p[0] in {b for _, b in UPGRADES if "\n" in b} else "below"
 
     colors = {"phone_only": PHONE, "hardware": HW, "new_entrant_2025plus": NEW}
+    arrow = "rgba(242,246,251,0.45)"
     for a, b in UPGRADES:
         (x0, y0), (x1, y1) = pos[a], pos[b]
-        ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=12, color="#9a9a9a",
-                                     linewidth=1.2, linestyle=(0, (3, 2)), shrinkA=10, shrinkB=14, zorder=1,
-                                     connectionstyle=("arc3,rad=-0.12" if x1 - x0 > 2 else "arc3,rad=0.25") if y1 > y0 else "arc3,rad=0"))
+        dx, dy = x1 - x0, y1 - y0
+        L = np.hypot(dx, dy)
+        x0, y0 = x0 + dx / L * 0.09, y0 + dy / L * 0.09  # start just off the source marker
+        x1, y1 = x1 - dx / L * 0.1, y1 - dy / L * 0.1
+        rad = (-0.12 if dx > 2 else 0.25) if y1 > y0 else 0
+        cx, cy = (x0 + x1) / 2 + rad * dy, (y0 + y1) / 2 - rad * dx  # quadratic control point (arc3)
+        fig.add_shape(type="path", path=f"M {x0},{y0} Q {cx},{cy} {x1},{y1}",
+                      line=dict(color=arrow, width=1.5, dash="dash"))
+        t = 0.92  # arrowhead: point along the curve's last stretch
+        ax_ = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t ** 2 * x1
+        ay_ = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t ** 2 * y1
+        fig.add_annotation(x=x1, y=y1, ax=ax_, ay=ay_, axref="x", ayref="y", text="", showarrow=True,
+                           arrowhead=2, arrowsize=1.3, arrowwidth=1.5, arrowcolor=arrow)
+    vmax = max(pop.values())
     for label, hx, ey, group, *_rest in PLACEMENTS:
         verified = _rest[2]
         x, y = pos[label]
+        text = label.replace("\n", "<br>")
         if group == "mine":
-            ax.scatter(x, y, marker="*", s=700, color=TEXT, edgecolor="white", linewidth=1.5, zorder=4)
-            ax.text(x, y - 0.2, "Flow Golf (you)", ha="center", va="top", fontsize=10, fontweight="bold", color=TEXT)
+            fig.add_scatter(x=[x], y=[y], mode="markers", showlegend=False, hoverinfo="skip",
+                            marker=dict(symbol="star", size=34, color=TEXT, line=dict(width=2, color=ft.NAVY_950)))
+            fig.add_annotation(x=x, y=y, yshift=-24, text="Flow Golf (you)", yanchor="top", showarrow=False,
+                               font=dict(family=ft.SANS, size=15, color=TEXT, weight=700))
             continue
-        s = 30 + 170 * np.sqrt(pop[label] / max(pop.values()))
+        size = 9 + 24 * np.sqrt(pop[label] / vmax)
         c = colors[group]
-        ax.scatter(x, y, s=s, color=c if verified else "white", edgecolor=c if not verified else "white",
-                   linewidth=2 if not verified else 1.5, zorder=3)
+        fig.add_scatter(x=[x], y=[y], mode="markers", showlegend=False,
+                        marker=dict(size=size, color=c if verified else ft.NAVY_950,
+                                    line=dict(width=2.5 if not verified else 1.5,
+                                              color=c if not verified else ft.NAVY_950)),
+                        hovertemplate=f"{label.replace(chr(10), ' ')}: {pop[label]:,} ratings<extra></extra>")
+        font = dict(family=ft.SANS, size=13, color=TEXT)
         if label_side[label] == "right":
-            ax.text(x + 0.05 + np.sqrt(s) / 220, y, label, ha="left", va="center", fontsize=7.8, color=TEXT)
+            fig.add_annotation(x=x, y=y, xshift=size / 2 + 7, text=text, xanchor="left", showarrow=False,
+                               font=font)
         elif label_side[label] == "above":
-            ax.text(x, y + 0.06 + np.sqrt(s) / 90, label, ha="center", va="bottom", fontsize=7.8, color=TEXT)
+            fig.add_annotation(x=x, y=y, yshift=size / 2 + 5, text=text, yanchor="bottom", showarrow=False,
+                               font=font)
         else:
-            ax.text(x, y - 0.06 - np.sqrt(s) / 90, label, ha="center", va="top", fontsize=7.8, color=TEXT)
+            fig.add_annotation(x=x, y=y, yshift=-(size / 2 + 5), text=text, yanchor="top", showarrow=False,
+                               font=font)
 
-    ax.set_xticks(range(4))
-    ax.set_xticklabels(HARDWARE, color=TEXT, fontsize=9.5)
-    ax.set_yticks(range(4))
-    ax.set_yticklabels(EFFORT, color=TEXT, fontsize=9.5)
-    ax.tick_params(length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.set_xlabel("Hardware needed to track shots  →  more", color=TEXT_2, labelpad=10)
-    ax.set_ylabel("Effort to log a shot  →  less", color=TEXT_2, labelpad=10)
+    tick = dict(family=ft.SANS, size=14, color=TEXT)
+    fig.update_xaxes(range=[-0.5, 3.5], tickvals=list(range(4)), ticktext=[h.replace("\n", "<br>") for h in HARDWARE],
+                     showgrid=False, zeroline=False, tickfont=tick,
+                     title=dict(text=ft.mono("Hardware needed to track shots  →  more"), standoff=16))
+    fig.update_yaxes(range=[-0.5, 3.5], tickvals=list(range(4)), ticktext=[e.replace("\n", "<br>") for e in EFFORT],
+                     showgrid=False, zeroline=False, tickfont=tick, ticksuffix="  ",
+                     title=dict(text=ft.mono("Effort to log a shot  →  less"), standoff=8))
 
     auto_miss = miss.reindex(["Arccos", "Shot Scope", "Garmin"]).dropna()
     phone_max = miss.reindex(["18Birdies", "Golf Pad", "SwingU", "Hole19"]).max()
-    ax.text(3.46, 1.4, "Reviews mentioning missed shots\nor manual fixes:\n" + "\n".join(f"  {k}  {v:.1%}"
-            for k, v in auto_miss.items()) + f"\n  phone-only apps  ≤{phone_max:.1%}", ha="right", va="top",
-            fontsize=8, color=TEXT_2,
-            bbox=dict(facecolor="white", edgecolor=GRID, boxstyle="round,pad=0.4"))
+    fig.add_annotation(x=3.46, y=1.42, xanchor="right", yanchor="top", align="right", showarrow=False,
+                       bgcolor=ft.NAVY_900, bordercolor=ft.LINE_STRONG, borderwidth=1, borderpad=8,
+                       font=dict(family=ft.MONO, size=12, color=TEXT_2),
+                       text="REVIEWS MENTIONING MISSED<br>SHOTS OR MANUAL FIXES<br>" + "<br>".join(
+                           f"{k}  <span style='color:{HW}'>{v:.1%}</span>" for k, v in auto_miss.items())
+                       + f"<br>phone-only apps  <span style='color:{PHONE}'>≤{phone_max:.1%}</span>")
 
     for g, lab in (("phone_only", "Phone-only app"), ("hardware", "Hardware companion"),
                    ("new_entrant_2025plus", "Newer / small app")):
-        ax.scatter([], [], s=90, color=colors[g], label=lab)
-    ax.scatter([], [], s=90, color="white", edgecolor=NEW, linewidth=2, label="Claimed, not confirmed by reviews")
-    ax.plot([], [], color="#9a9a9a", linestyle=(0, (3, 2)), label="Paid / hardware upgrade path")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=5, frameon=False, fontsize=8.5,
-              handletextpad=0.4, columnspacing=1.2)
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=lab, marker=dict(size=12, color=colors[g]))
+    fig.add_scatter(x=[None], y=[None], mode="markers", name="Claimed, not confirmed",
+                    marker=dict(size=12, color=ft.NAVY_950, line=dict(width=2.5, color=NEW)))
+    fig.add_scatter(x=[None], y=[None], mode="lines", name="Upgrade path", line=dict(color=arrow, dash="dash"))
 
-    xy = dict(xy=(0.01, 1), xycoords=("figure fraction", "axes fraction"), textcoords="offset points", ha="left")
-    ax.annotate("The big apps trade hardware for effort. Flow logs a shot in one tap with none.",
-                xytext=(0, 34), fontsize=13.5, fontweight="bold", color=TEXT, **xy)
-    ax.annotate("How golf GPS apps track shots. Positions coded from store listings and reviews (judgment, "
-                "not measured); marker size = store ratings.", xytext=(0, 16), fontsize=9.5, color=TEXT_2, **xy)
-    fig.text(0.01, 0.01, "Not shown (too little evidence on how shot tracking works): " + ", ".join(EXCLUDED) + ".",
-             fontsize=7.5, color=TEXT_2)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.94))
+    ft.frame(fig, "The big apps trade hardware for effort. Flow logs a shot in one tap with none.",
+             "How golf GPS apps track shots. Positions coded from store listings and reviews (judgment, not "
+             "measured); marker size = store ratings.",
+             note="Not shown (too little evidence on how shot tracking works): " + ", ".join(EXCLUDED) + ".",
+             plot_height=640, left=200, xlabels=96)
     out = ROOT / "figures/competition_map.png"
-    fig.savefig(out, facecolor="white")
+    ft.save(fig, out)
     pd.DataFrame(PLACEMENTS, columns=["label", "hardware_level", "effort_level", "group", "ios_id", "android_id",
                                       "verified", "basis"]).to_csv(ROOT / "config/competition_map_placements.csv",
                                                                    index=False)
-    print(f"saved {out}")
 
 
 if __name__ == "__main__":
