@@ -3,7 +3,13 @@ Flow Golf,0,2,mine,6807183088,,True,own listing: one tap per shot; Live Activity
 18Birdies,0,1,phone_only,892700751,com.squarevalley.i8birdies,True,reviews: 'track shots manually depending how much you want to input'
 "18Birdies
 + watch",1,3,phone_only,,,True,listing: Apple Watch automatic swing detection; reviews: auto track often wrong/missed
+Golf Playbook,0,2,new_entrant_2025plus,1557162395,,False,"listing: 'Record shots from your lock screen with one tap' (2024; 19 ratings, none mention it)"
+Golf Scout,0,2,new_entrant_2025plus,6720764908,,False,listing (Pro): 'tap Mark shot ... from the Lock Screen and Dynamic Island without unlocking' (2024; 0 ratings)
+Golf Tournament Stats,0,2,new_entrant_2025plus,6777778349,,False,"listing: 'Put Tag a Shot on the Action Button, Control Center, or the Lock Screen' (2026; 4 ratings)"
+Teech,0,1,new_entrant_2025plus,6499589827,,True,"listing: '""At my ball"" mode: one tap per shot' inside the app"
 Golf Pad,0,1,phone_only,446320556,com.contorra.golfpad,True,reviews: 'enter which club I use each time I take a shot'; watch tracking is premium
+"Golf Pad
++ Tags",3,2,phone_only,,,True,"NFC tag on each club, tap it to the phone in your pocket; reviews: 'tags make it super easy', some 'broke off' or are 'fiddly to get them to respond'"
 SwingU,0,1,phone_only,332116103,com.swingbyswing,True,listing: shot tracking with club distances; no automatic claim
 Hole19,0,1,phone_only,794462227,com.hole19golf.hole19.beta,True,reviews: 'have to enter the club and the lie of previous shot'
 Golfshot,0,1,phone_only,622851626,com.shotzoom.golfshot2,True,listing: phone shot tracking; auto tracking only via Apple Watch (Pro)

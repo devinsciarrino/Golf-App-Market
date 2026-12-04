@@ -23,7 +23,7 @@ PHONE, HW, NEW = "#257de0", "#f47230", "#00b894"
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
 HARDWARE = ["Phone only", "Smartwatch\n(one you may own)", "Golf device /\nwearable", "Sensors on\nevery club"]
-EFFORT = ["Score only\n(no shot tracking)", "Several taps in the\napp for each shot", "One tap per shot,\nfrom the Lock Screen",
+EFFORT = ["Score only\n(no shot tracking)", "Unlock, open the app,\ntap for each shot", "One tap per shot,\nno unlocking",
           "Automatic"]
 
 # (label, hardware level, effort level, group, ios_id, android_id, verified, basis)
@@ -34,8 +34,19 @@ PLACEMENTS = [
      "reviews: 'track shots manually depending how much you want to input'"),
     ("18Birdies\n+ watch", 1, 3, "phone_only", None, None, True,
      "listing: Apple Watch automatic swing detection; reviews: auto track often wrong/missed"),
+    ("Golf Playbook", 0, 2, "new_entrant_2025plus", "1557162395", None, False,
+     "listing: 'Record shots from your lock screen with one tap' (2024; 19 ratings, none mention it)"),
+    ("Golf Scout", 0, 2, "new_entrant_2025plus", "6720764908", None, False,
+     "listing (Pro): 'tap Mark shot ... from the Lock Screen and Dynamic Island without unlocking' (2024; 0 ratings)"),
+    ("Golf Tournament Stats", 0, 2, "new_entrant_2025plus", "6777778349", None, False,
+     "listing: 'Put Tag a Shot on the Action Button, Control Center, or the Lock Screen' (2026; 4 ratings)"),
+    ("Teech", 0, 1, "new_entrant_2025plus", "6499589827", None, True,
+     "listing: '\"At my ball\" mode: one tap per shot' inside the app"),
     ("Golf Pad", 0, 1, "phone_only", "446320556", "com.contorra.golfpad", True,
      "reviews: 'enter which club I use each time I take a shot'; watch tracking is premium"),
+    ("Golf Pad\n+ Tags", 3, 2, "phone_only", None, None, True,
+     "NFC tag on each club, tap it to the phone in your pocket; reviews: 'tags make it super easy', "
+     "some 'broke off' or are 'fiddly to get them to respond'"),
     ("SwingU", 0, 1, "phone_only", "332116103", "com.swingbyswing", True,
      "listing: shot tracking with club distances; no automatic claim"),
     ("Hole19", 0, 1, "phone_only", "794462227", "com.hole19golf.hole19.beta", True,
@@ -71,9 +82,9 @@ PLACEMENTS = [
     ("Blue Tees", 2, 1, "hardware", "6448720121", "com.bluetees", True,
      "device companion; reviews: 'you have to input each club that you used at each hit'"),
 ]
-EXCLUDED = ["Bushnell", "TAG Heuer", "Voice Caddie", "Grassy", "GCaddie", "Teech", "Matchups", "GolfN", "Pinned",
+EXCLUDED = ["Bushnell", "TAG Heuer", "Voice Caddie", "Grassy", "GCaddie", "Matchups", "GolfN", "Pinned",
             "Yards Golf"]
-UPGRADES = [("18Birdies", "18Birdies\n+ watch"), ("Golfshot", "Golfshot + Apple\nWatch (Pro)"),
+UPGRADES = [("Golf Pad", "Golf Pad\n+ Tags"), ("18Birdies", "18Birdies\n+ watch"), ("Golfshot", "Golfshot + Apple\nWatch (Pro)"),
             ("Arccos Air", "Arccos sensors")]
 MISSED = re.compile(r"miss(es|ed|ing)? (a lot of |many |some )?shots|didn'?t (pick up|record|register|detect|track)|"
                     r"(not|never) (pick|record|detect|track)(ing|ed|s)? (up )?(my |the |a )?shots?|"
@@ -125,6 +136,13 @@ def main() -> None:
     pos, label_side = {}, {}
     for (hx, ey), items in cells.items():
         n = len(items)
+        if any(q[3] == "mine" for q in items):  # Flow's cell: star on the left, others listed on the right
+            others = sorted((q for q in items if q[3] != "mine"), key=lambda q: -pop[q[0]])
+            pos["Flow Golf"] = (hx - 0.12, ey - 0.12)
+            for k, p in enumerate(others):
+                pos[p[0]] = (hx - 0.42, ey + 0.4 - k * 0.15)
+                label_side[p[0]] = "right"
+            continue
         items = sorted(items, key=lambda q: -pop[q[0]])
         if n > 3:
             per_col = int(np.ceil(n / 2))
@@ -147,7 +165,7 @@ def main() -> None:
         (x0, y0), (x1, y1) = pos[a], pos[b]
         ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=12, color="#9a9a9a",
                                      linewidth=1.2, linestyle=(0, (3, 2)), shrinkA=10, shrinkB=14, zorder=1,
-                                     connectionstyle="arc3,rad=0.25" if y1 > y0 else "arc3,rad=0"))
+                                     connectionstyle=("arc3,rad=-0.12" if x1 - x0 > 2 else "arc3,rad=0.25") if y1 > y0 else "arc3,rad=0"))
     for label, hx, ey, group, *_rest in PLACEMENTS:
         verified = _rest[2]
         x, y = pos[label]
@@ -178,13 +196,13 @@ def main() -> None:
 
     auto_miss = miss.reindex(["Arccos", "Shot Scope", "Garmin"]).dropna()
     phone_max = miss.reindex(["18Birdies", "Golf Pad", "SwingU", "Hole19"]).max()
-    ax.text(3.46, 2.62, "Reviews mentioning missed shots\nor manual fixes:\n" + "\n".join(f"  {k}  {v:.1%}"
+    ax.text(3.46, 1.4, "Reviews mentioning missed shots\nor manual fixes:\n" + "\n".join(f"  {k}  {v:.1%}"
             for k, v in auto_miss.items()) + f"\n  phone-only apps  ≤{phone_max:.1%}", ha="right", va="top",
             fontsize=8, color=TEXT_2,
             bbox=dict(facecolor="white", edgecolor=GRID, boxstyle="round,pad=0.4"))
 
     for g, lab in (("phone_only", "Phone-only app"), ("hardware", "Hardware companion"),
-                   ("new_entrant_2025plus", "New (2025+)")):
+                   ("new_entrant_2025plus", "Newer / small app")):
         ax.scatter([], [], s=90, color=colors[g], label=lab)
     ax.scatter([], [], s=90, color="white", edgecolor=NEW, linewidth=2, label="Claimed, not confirmed by reviews")
     ax.plot([], [], color="#9a9a9a", linestyle=(0, (3, 2)), label="Paid / hardware upgrade path")
