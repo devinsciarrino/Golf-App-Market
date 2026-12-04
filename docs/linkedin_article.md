@@ -2,7 +2,7 @@
 LinkedIn article draft. To publish:
 - Paste the text into LinkedIn's article editor (Write article). Use the editor's heading style for the ## lines.
 - Where you see [IMAGE: ...], upload that PNG from the repo and paste the caption under it.
-- Cover image: 1920×1080 recommended (to do).
+- Cover image: figures/cover.png (1920×1080; source in src/cover/, re-render with `sh src/cover/render.sh`).
 - Numbers are as of the Dec 2, 2026 store crawl. Check any you change against the repo.
 -->
 

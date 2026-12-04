@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!-- LinkedIn article cover, 1920x1080. David (Flow Golf) vs. Goliath (the big brands), in the Flow chart style.
+     Brands appear as plain names, not logos. Render: see src/cover/render.sh -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #05101f; overflow: hidden; }
+  svg { display: block; }
+  .mono { font-family: Menlo, 'SF Mono', Consolas, monospace; }
+  .sans { font-family: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+</style>
+</head>
+<body>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b6ff3c" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#b6ff3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05101f"/>
+      <stop offset="100%" stop-color="#0a1628"/>
+    </linearGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="rgba(146,180,224,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="920" fill="url(#grid)"/>
+
+  <!-- kicker -->
+  <text x="96" y="132" class="mono" font-size="30" fill="#b6ff3c" letter-spacing="2">GOLF GPS MARKET · 2026</text>
+  <text x="96" y="214" class="sans" font-size="68" font-weight="800" fill="#f2f6fb">The giants have the users.</text>
+  <text x="96" y="296" class="sans" font-size="68" font-weight="800" fill="rgba(242,246,251,0.62)">Golfers have notes.</text>
+
+  <!-- ground -->
+  <rect x="0" y="920" width="1920" height="160" fill="#0a1628"/>
+  <line x1="0" y1="920" x2="1920" y2="920" stroke="rgba(146,180,224,0.28)" stroke-width="2"/>
+
+  <!-- ===== Goliath: block giant built from brand tiles ===== -->
+  <g id="goliath" transform="translate(-80 -40)">
+    <!-- legs -->
+    <rect x="1372" y="700" width="118" height="260" rx="6" fill="#3a4b63"/>
+    <rect x="1550" y="700" width="118" height="260" rx="6" fill="#3a4b63"/>
+    <text x="1431" y="840" class="mono" font-size="22" font-weight="700" fill="rgba(242,246,251,0.62)" text-anchor="middle" transform="rotate(-90 1431 840)">GOLFSHOT</text>
+    <text x="1609" y="840" class="mono" font-size="22" font-weight="700" fill="rgba(242,246,251,0.62)" text-anchor="middle" transform="rotate(-90 1609 840)">HOLE19</text>
+    <!-- feet -->
+    <rect x="1340" y="924" width="150" height="36" rx="6" fill="#2c3a4e"/>
+    <rect x="1550" y="924" width="150" height="36" rx="6" fill="#2c3a4e"/>
+
+    <!-- torso tiles -->
+    <rect x="1312" y="380" width="200" height="96" rx="6" fill="#ffb547"/>
+    <text x="1412" y="440" class="mono" font-size="30" font-weight="700" fill="#05101f" text-anchor="middle">GARMIN</text>
+    <rect x="1520" y="380" width="208" height="96" rx="6" fill="#ffb547"/>
+    <text x="1624" y="440" class="mono" font-size="30" font-weight="700" fill="#05101f" text-anchor="middle">ARCCOS</text>
+
+    <rect x="1312" y="484" width="240" height="96" rx="6" fill="#3a4b63"/>
+    <text x="1432" y="544" class="mono" font-size="30" font-weight="700" fill="#f2f6fb" text-anchor="middle">18BIRDIES</text>
+    <rect x="1560" y="484" width="168" height="96" rx="6" fill="#3a4b63"/>
+    <text x="1644" y="544" class="mono" font-size="30" font-weight="700" fill="#f2f6fb" text-anchor="middle">SWINGU</text>
+
+    <rect x="1312" y="588" width="196" height="104" rx="6" fill="#ffb547"/>
+    <text x="1410" y="652" class="mono" font-size="28" font-weight="700" fill="#05101f" text-anchor="middle">SHOT SCOPE</text>
+    <rect x="1516" y="588" width="212" height="104" rx="6" fill="#ffb547"/>
+    <text x="1622" y="652" class="mono" font-size="28" font-weight="700" fill="#05101f" text-anchor="middle">BUSHNELL</text>
+
+    <!-- arms -->
+    <rect x="1196" y="380" width="108" height="250" rx="6" fill="#3a4b63"/>
+    <text x="1250" y="505" class="mono" font-size="22" font-weight="700" fill="rgba(242,246,251,0.62)" text-anchor="middle" transform="rotate(-90 1250 505)">GOLF PAD</text>
+    <rect x="1736" y="380" width="108" height="250" rx="6" fill="#3a4b63"/>
+    <text x="1790" y="505" class="mono" font-size="22" font-weight="700" fill="rgba(242,246,251,0.62)" text-anchor="middle" transform="rotate(-90 1790 505)">GOLFLOGIX</text>
+    <!-- hands -->
+    <rect x="1204" y="636" width="92" height="64" rx="10" fill="#2c3a4e"/>
+    <rect x="1744" y="636" width="92" height="64" rx="10" fill="#2c3a4e"/>
+
+    <!-- giant driver, leaning on it: grip in the right hand, head resting on the ground -->
+    <line x1="1776" y1="600" x2="1795" y2="668" stroke="#1c2738" stroke-width="20" stroke-linecap="round"/>
+    <line x1="1795" y1="668" x2="1866" y2="928" stroke="#92b4e0" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 1856 916 C 1874 898, 1926 896, 1948 916 C 1960 930, 1956 952, 1938 958 L 1872 958 C 1856 956, 1851 932, 1856 916 Z"
+          fill="#2c3a4e" stroke="#92b4e0" stroke-width="5" stroke-linejoin="round"/>
+    <line x1="1866" y1="918" x2="1868" y2="954" stroke="#92b4e0" stroke-width="3" opacity="0.6"/>
+    <rect x="1744" y="636" width="92" height="64" rx="10" fill="#2c3a4e"/>
+
+    <!-- neck + head -->
+    <rect x="1478" y="350" width="84" height="30" fill="#2c3a4e"/>
+    <rect x="1430" y="212" width="180" height="146" rx="10" fill="#3a4b63"/>
+    <!-- eyes looking down-left at David, unimpressed brow -->
+    <rect x="1458" y="262" width="34" height="14" rx="3" fill="#05101f"/>
+    <rect x="1530" y="262" width="34" height="14" rx="3" fill="#05101f"/>
+    <rect x="1462" y="266" width="12" height="10" fill="#f2f6fb"/>
+    <rect x="1534" y="266" width="12" height="10" fill="#f2f6fb"/>
+    <rect x="1452" y="244" width="46" height="8" rx="2" fill="#05101f" transform="rotate(8 1475 248)"/>
+    <rect x="1524" y="244" width="46" height="8" rx="2" fill="#05101f" transform="rotate(-8 1547 248)"/>
+    <rect x="1494" y="318" width="52" height="8" rx="2" fill="#05101f"/>
+  </g>
+
+  <!-- ===== the crowd: the 311 other independent golf GPS apps released in 2026 (drawn by the script below) ===== -->
+  <g id="crowd"></g>
+  <text id="crowd-label" class="mono" font-size="20" font-weight="700" fill="rgba(242,246,251,0.62)" letter-spacing="1"></text>
+
+  <!-- ===== the stone: a golf ball on its way ===== -->
+  <path d="M 470 780 Q 860 80 1338 222" fill="none" stroke="#b6ff3c" stroke-width="5" stroke-dasharray="4 18" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="1220" cy="206" r="80" fill="url(#glow)"/>
+  <circle cx="1220" cy="206" r="24" fill="#f2f6fb"/>
+  <circle cx="1212" cy="198" r="3" fill="rgba(5,16,31,0.25)"/>
+  <circle cx="1224" cy="196" r="3" fill="rgba(5,16,31,0.25)"/>
+  <circle cx="1218" cy="210" r="3" fill="rgba(5,16,31,0.25)"/>
+  <circle cx="1230" cy="208" r="3" fill="rgba(5,16,31,0.25)"/>
+  <circle cx="1208" cy="212" r="3" fill="rgba(5,16,31,0.25)"/>
+
+  <!-- ===== David: the Flow Golf icon ===== -->
+  <g id="david" transform="translate(360 760)">
+    <circle cx="80" cy="80" r="150" fill="url(#glow)"/>
+    <rect x="0" y="0" width="160" height="160" rx="36" fill="#0a1628" stroke="#b6ff3c" stroke-width="3"/>
+    <!-- F, scaled from the 1024px app icon -->
+    <g transform="scale(0.15625)">
+      <rect x="324" y="228" width="400" height="124" fill="#b6ff3c"/>
+      <rect x="324" y="228" width="124" height="580" fill="#b6ff3c"/>
+      <rect x="448" y="440" width="196" height="124" fill="#b6ff3c"/>
+    </g>
+  </g>
+  <text x="440" y="972" class="mono" font-size="26" font-weight="700" fill="#b6ff3c" text-anchor="middle" letter-spacing="2">FLOW GOLF</text>
+  <text x="440" y="1006" class="mono" font-size="20" fill="rgba(242,246,251,0.62)" text-anchor="middle">NO HARDWARE (YET) · 2 RATINGS</text>
+
+  <text x="1440" y="972" class="mono" font-size="26" font-weight="700" fill="rgba(242,246,251,0.62)" text-anchor="middle" letter-spacing="2">THE BIG BRANDS</text>
+  <text x="1440" y="1006" class="mono" font-size="20" fill="rgba(242,246,251,0.38)" text-anchor="middle">SENSORS · WATCHES · SUBSCRIPTIONS · 1M+ RATINGS</text>
+</svg>
+<script>
+// 311 small tiles = the other independent golf GPS apps first released in 2026 (312 incl. Flow; unique_apps.py,
+// through Dec 2). Stacked from the ground up, leaving room around David. About 40% solid, 60% faded:
+// the survival forecast (survival_forecast.py) says ~40% of the new wave lasts five years.
+const N = 311, SURVIVE = 0.40;
+const X0 = 100, X1 = 1000, GROUND = 920, PITCH = 20, TILE = 15;
+const keepOut = { x0: 326, x1: 554, y0: 730, y1: GROUND };  // David + some air
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const cols = Math.floor((X1 - X0) / PITCH);
+const cells = [];
+for (let row = 0; cells.length < N; row++) {
+  const y = GROUND - 4 - TILE - row * PITCH;
+  const rowCells = [];
+  for (let c = 0; c < cols; c++) {
+    const x = X0 + c * PITCH;
+    const clash = x + TILE > keepOut.x0 && x < keepOut.x1 && y + TILE > keepOut.y0;
+    if (!clash) rowCells.push({ x, y });
+  }
+  if (cells.length + rowCells.length > N) {  // ragged top row
+    rowCells.sort(() => rand() - 0.5);
+    rowCells.length = N - cells.length;
+  }
+  cells.push(...rowCells);
+}
+const g = document.getElementById("crowd");
+const ns = "http://www.w3.org/2000/svg";
+const survivors = new Set();
+while (survivors.size < Math.round(N * SURVIVE)) survivors.add(Math.floor(rand() * N));
+cells.forEach((c, i) => {
+  const r = document.createElementNS(ns, "rect");
+  Object.entries({ x: c.x, y: c.y, width: TILE, height: TILE, rx: 4,
+                   fill: survivors.has(i) ? "#3a4b63" : "rgba(58,75,99,0.35)" })
+    .forEach(([k, v]) => r.setAttribute(k, v));
+  g.appendChild(r);
+});
+const crowdTop = Math.min(...cells.map(c => c.y));
+const label = document.getElementById("crowd-label");
+label.setAttribute("x", Math.max(...cells.map(c => c.x)) + TILE);
+label.setAttribute("text-anchor", "end");
+label.setAttribute("y", crowdTop - 16);
+label.textContent = `+${N} OTHER NEW APPS IN 2026`;
+</script>
+</body>
+</html>
