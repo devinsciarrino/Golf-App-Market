@@ -116,9 +116,6 @@ A few smaller findings:
 
 ## 6. Where that left me
 
-[IMAGE: figures/competition_map.png]
-*How golf GPS apps track shots: hardware needed vs effort to log a shot. Positions are my judgment, coded from store listings and reviews; the basis for each is in the repo.*
-
 The established apps trade hardware for effort: to stop tapping your phone, you buy a watch, sensors or tags. Several
 reviewers asked for one thing in particular: logging shots from the Lock Screen without unlocking. That's what I built
 Flow around: one tap per shot from the Lock Screen, no hardware.
