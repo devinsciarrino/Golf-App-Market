@@ -5,7 +5,7 @@ actually say about the popular ones. Built from public App Store and Google Play
 paid data sources.
 
 > **Disclosure:** I build [Flow Golf: GPS & AI Caddie](https://apps.apple.com/us/app/flow-golf-gps-ai-caddie/id6807183088),
-> a phone-only golf GPS app released November 2026. I did this research to understand the market I was entering.
+> a phone-only golf GPS app released November 2026. I did this research after launch, to understand the market I had entered.
 > Apart from a mention in section 8, everything here is about the rest of the market.
 
 ## Findings

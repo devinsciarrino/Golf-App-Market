@@ -11,7 +11,7 @@ LinkedIn article draft. To publish:
 *Full code, data pipeline and charts: [github.com/devinsciarrino/Golf-App-Market](https://github.com/devinsciarrino/Golf-App-Market)*
 
 Disclosure up front: I build a golf GPS app, [Flow Golf](https://apps.apple.com/us/app/flow-golf-gps-ai-caddie/id6807183088).
-I started it in March and released it on Thanksgiving. Before launching, I wanted to know what I was walking into: how
+I started it in March and released it on Thanksgiving. Once it was out, I wanted to know what I'd walked into: how
 crowded the market had become since AI coding tools took off, and what golfers love and hate about the apps they already
 use. So I pulled every golf GPS app I could find in the US App Store and Google Play, plus about 32,000 reviews of the
 popular ones, and analyzed them. Here's what I found.
@@ -118,9 +118,9 @@ A few smaller findings:
 
 ## 6. Where that left me
 
-The established apps trade hardware for effort: to stop tapping your phone, you buy a watch, sensors or tags. Several
-reviewers asked for one thing in particular: logging shots from the Lock Screen without unlocking. That's what I built
-Flow around: one tap per shot from the Lock Screen, no hardware.
+The established apps trade hardware for effort: to stop tapping your phone, you buy a watch, sensors or tags. It was
+good to see that several reviewers ask for exactly what I'd already built Flow around: logging shots from the Lock
+Screen without unlocking. One tap per shot, no hardware.
 
 To be fair about it: I'm not the only one. When I searched every listing, I found three small apps that also claim
 Lock Screen shot logging, all with fewer than 20 ratings. None of the big apps offer it yet. That's a head start, not
