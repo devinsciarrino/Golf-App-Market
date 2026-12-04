@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+data/raw/
+*.tmp
+.DS_Store
+
+# review text is user content: keep out of the public repo
+data/processed/reviews.parquet
+data/processed/praise_quotes.csv
+data/processed/praise_wishes.csv

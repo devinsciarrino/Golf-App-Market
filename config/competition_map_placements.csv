@@ -1,0 +1,30 @@
+label,hardware_level,effort_level,group,ios_id,android_id,verified,basis
+Flow Golf,0,2,mine,6807183088,,True,own listing: one tap per shot; Live Activity LOG button on the Lock Screen; no sensors
+18Birdies,0,1,phone_only,892700751,com.squarevalley.i8birdies,True,reviews: 'track shots manually depending how much you want to input'
+"18Birdies
++ watch",1,3,phone_only,,,True,listing: Apple Watch automatic swing detection; reviews: auto track often wrong/missed
+Golf Playbook,0,2,new_entrant_2025plus,1557162395,,False,"listing: 'Record shots from your lock screen with one tap' (2024; 19 ratings, none mention it)"
+Golf Scout,0,2,new_entrant_2025plus,6720764908,,False,listing (Pro): 'tap Mark shot ... from the Lock Screen and Dynamic Island without unlocking' (2024; 0 ratings)
+Golf Tournament Stats,0,2,new_entrant_2025plus,6777778349,,False,"listing: 'Put Tag a Shot on the Action Button, Control Center, or the Lock Screen' (2026; 4 ratings)"
+Teech,0,1,new_entrant_2025plus,6499589827,,True,"listing: '""At my ball"" mode: one tap per shot' inside the app"
+Golf Pad,0,1,phone_only,446320556,com.contorra.golfpad,True,reviews: 'enter which club I use each time I take a shot'; watch tracking is premium
+"Golf Pad
++ Tags",3,2,phone_only,,,True,"NFC tag on each club, tap it to the phone in your pocket; reviews: 'tags make it super easy', some 'broke off' or are 'fiddly to get them to respond'"
+SwingU,0,1,phone_only,332116103,com.swingbyswing,True,listing: shot tracking with club distances; no automatic claim
+Hole19,0,1,phone_only,794462227,com.hole19golf.hole19.beta,True,reviews: 'have to enter the club and the lie of previous shot'
+Golfshot,0,1,phone_only,622851626,com.shotzoom.golfshot2,True,listing: phone shot tracking; auto tracking only via Apple Watch (Pro)
+"Golfshot + Apple
+Watch (Pro)",1,3,phone_only,,,True,listing: Auto Shot Tracking via Apple Watch ML; reviews: 'failed to record about 1/3 of my shots'
+GolfLogix,0,1,phone_only,322399059,com.golflogix.ui,True,reviews: 'select a club and chart its yardage'
+TheGrint,0,1,phone_only,532085262,,True,reviews: 'forget to pick a club'; 'too many taps'
+mScorecard,0,1,phone_only,,com.velocor.mScorecard,True,reviews: mark location and select club per shot
+GHIN,0,0,phone_only,491796218,com.advancedmobile.android.ghin,True,"listing: score posting, handicap, GPS; no shot tracking"
+Golf GameBook,0,0,phone_only,,com.freedropinnovations.gamebookInter,True,listing: scorecard + measure a shot; no shot-by-shot tracking
+WhyGolf,0,1,new_entrant_2025plus,6474037999,com.whygolf.mobileapp,True,"listing claims automatic, but reviews describe 'marking and tracking the ball across each hole'"
+Putty,0,1,new_entrant_2025plus,,com.WilliamJones.PuttyGolf,True,"listing: 'log shots with club, distance, and result'; no hardware"
+Barkie (claimed),0,3,new_entrant_2025plus,6754779305,,False,listing claims phone-only background tracking 'while not tapping a screen'; 20 reviews never mention it
+Arccos Air,2,3,hardware,841396631,com.arccosgolf.androidFlagship,True,"listing: pocket wearable auto-detects shots (first year free); reviews: missed shots, manual fixes"
+Arccos sensors,3,3,hardware,,,True,listing: Smart Sensors on every club; reviews: 'manually adding shots and trying to catch up'
+Garmin Golf,2,3,hardware,1192480582,com.garmin.android.apps.golf,True,"requires a Garmin golf watch/device; reviews: 'auto shot tracking', 'correct autoshot problems'"
+Shot Scope,3,3,hardware,1144077203,com.shotscope,True,listing: shot tracking device with club tags; reviews: 'adding missed shots after the round'
+Blue Tees,2,1,hardware,6448720121,com.bluetees,True,device companion; reviews: 'you have to input each club that you used at each hit'

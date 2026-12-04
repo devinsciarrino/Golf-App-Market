@@ -1,0 +1,29 @@
+group,store,app,reviews,price_neg_rate,price_any_rate
+phone_only,android,GolfLogix Golf GPS + 3D Putts,485,0.2907216494845361,0.32577319587628867
+hardware,android,Arccos,831,0.21058965102286403,0.2611311672683514
+hardware,ios,Arccos Golf,500,0.202,0.28
+phone_only,ios,GolfLogix: 3D Golf GPS,500,0.196,0.262
+hardware,ios,TAG Heuer Golf - GPS & 3D Maps,129,0.17054263565891473,0.26356589147286824
+phone_only,ios,Golfshot Golf GPS Range Finder,500,0.162,0.264
+phone_only,ios,SwingU Golf GPS by Golf Genius,500,0.158,0.25
+hardware,ios,Blue Tees GAME: AI Golf GPS,212,0.13679245283018868,0.20754716981132076
+phone_only,ios,GHIN: Handicap Index® & GPS,450,0.12444444444444444,0.16
+hardware,android,Blue Tees GAME: AI Golf GPS,269,0.11152416356877323,0.16356877323420074
+phone_only,android,Golfshot Golf GPS RangeFinder,866,0.09584295612009237,0.1489607390300231
+hardware,ios,Bushnell Golf Mobile,338,0.07692307692307693,0.11242603550295859
+phone_only,android,Hole19 Golf GPS & Range Finder,1694,0.0678866587957497,0.14994096812278632
+phone_only,android,Golf GameBook Scorecard & GPS,718,0.0584958217270195,0.09192200557103064
+hardware,android,Bushnell Golf Mobile,701,0.05848787446504993,0.08273894436519258
+phone_only,ios,Golf GPS Range Finder: ForeFun,103,0.05825242718446602,0.08737864077669903
+phone_only,ios,Golf Pad GPS Range Finder,488,0.055327868852459015,0.19672131147540983
+phone_only,android,SwingU: Golf GPS Range Finder,3896,0.04671457905544148,0.11293634496919917
+phone_only,android,Golf Pad: Golf GPS & Scorecard,4171,0.04627187724766243,0.1515224166866459
+hardware,android,Shot Scope,498,0.04417670682730924,0.09236947791164658
+hardware,ios,Garmin Golf,500,0.044,0.08
+phone_only,android,18Birdies Golf GPS Rangefinder,5255,0.038058991436726926,0.09666983824928639
+phone_only,ios,18Birdies: Golf GPS Tracker,500,0.038,0.17
+phone_only,android,GHIN: Handicap Index® & GPS,1862,0.02900107411385607,0.0359828141783029
+hardware,android,Garmin Golf,3707,0.026975991367682764,0.03911518748314
+phone_only,ios,TheGrint: Golf Handicap,500,0.026,0.114
+hardware,android,TAG Heuer Golf - GPS & 3D Maps,269,0.007434944237918215,0.011152416356877323
+phone_only,android,mScorecard - Golf Scorecard,1235,0.005668016194331984,0.022672064777327937

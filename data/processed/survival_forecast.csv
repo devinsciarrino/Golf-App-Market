@@ -1,0 +1,5 @@
+group,survival,n,today_ios_n,expected_survivors
+Ratings + updated,0.4774774774774775,222,96,45.83783783783784
+"Updated, no ratings",0.45325779036827196,353,35,15.864022662889518
+"Ratings, never updated",0.2,50,16,3.2
+"No ratings, never updated",0.2025862068965517,232,26,5.267241379310344

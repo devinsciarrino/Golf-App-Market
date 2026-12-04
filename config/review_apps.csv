@@ -1,0 +1,44 @@
+group,store,app_id,title,developer,released,rating_count,rating,hardware_brand
+hardware,android,com.garmin.android.apps.golf,Garmin Golf,Garmin,2017-05-31,24836.0,4.7153845,garmin
+hardware,android,com.bushnell.golf,Bushnell Golf Mobile,Foresight Sports!,2021-05-31,8136.0,4.4127245,bushnell
+hardware,android,com.arccosgolf.androidFlagship,Arccos,Arccos Golf LLC,2016-04-29,6646.0,4.409524,arccos
+hardware,android,com.bluetees,Blue Tees GAME: AI Golf GPS,Blue Tees Golf,2023-05-31,5232.0,4.728953,blue tees
+hardware,android,com.tagheuer.golf,TAG Heuer Golf - GPS & 3D Maps,TAG Heuer,2019-03-20,2455.0,4.25,tag heuer
+hardware,android,com.shotscope,Shot Scope,Shot Scope,2016-08-22,2281.0,4.6,shot scope
+hardware,android,kr.co.voicecaddie.golf,VOICE CADDIE Golf,VOICE CADDIE,2026-02-09,1475.0,4.8,voice caddie
+new_entrant_2025plus,android,com.teechgolf.app,Teech Golf: GPS & Performance,Teech Golf,2025-09-11,250.0,4.2727275,
+new_entrant_2025plus,android,com.whygolf.mobileapp,WhyGolf: Golf GPS & Scorecard,WhyGolf LLC,2025-08-14,108.0,4.7012987,
+new_entrant_2025plus,android,com.golfn.app,"GolfN: Play Golf, Earn Rewards","GolfN, Inc.",2025-07-31,81.0,3.4545455,
+new_entrant_2025plus,android,com.pinnedgolf.caddie,Pinned Golf App,Pinned Golf,2026-03-30,14.0,2.0833333,
+new_entrant_2025plus,android,com.gcaddie.ai,GCaddie AI: Your Golf Caddie,G-Caddie AI,2026-04-24,12.0,4.6,
+new_entrant_2025plus,android,com.WilliamJones.PuttyGolf,Putty - AI Caddie & GPS Golf,Putty Golf LLC,2026-02-15,9.0,4.2,
+phone_only,android,com.squarevalley.i8birdies,18Birdies Golf GPS Rangefinder,18Birdies LLC,2015-02-24,64460.0,4.8722677,
+phone_only,android,com.swingbyswing,SwingU: Golf GPS Range Finder,"Swing by Swing Golf, LLC",2010-12-27,54443.0,4.5951953,
+phone_only,android,com.contorra.golfpad,Golf Pad: Golf GPS & Scorecard,Golf Pad GPS,2011-06-21,38565.0,4.622435,
+phone_only,android,com.hole19golf.hole19.beta,Hole19 Golf GPS & Range Finder,Hole19,2015-01-28,31835.0,4.753012,
+phone_only,android,com.shotzoom.golfshot2,Golfshot Golf GPS RangeFinder,Golf Genius Mobile,2014-03-29,16580.0,4.3918495,
+phone_only,android,com.golflogix.ui,GolfLogix Golf GPS + 3D Putts,GolfLogix Golf GPS,2010-05-19,11565.0,2.1985815,
+phone_only,android,com.velocor.mScorecard,mScorecard - Golf Scorecard,Velocor,2013-02-18,9453.0,4.792079,
+phone_only,android,com.advancedmobile.android.ghin,GHIN: Handicap Index® & GPS,Golf Handicap and Information Network,2012-01-18,7969.0,3.5057282,
+phone_only,android,com.freedropinnovations.gamebookInter,Golf GameBook Scorecard & GPS,GameBook Oy,2017-04-13,6754.0,4.27,
+hardware,ios,841396631,Arccos Golf,Arccos Golf LLC,2014-10-11,33219.0,4.58762,arccos
+hardware,ios,1537613198,Bushnell Golf Mobile,Bushnell Holdings LLC.,2021-06-04,29456.0,4.82615,bushnell
+hardware,ios,6448720121,Blue Tees GAME: AI Golf GPS,Blue Tees Enterprises LLC,2023-06-06,28288.0,4.90339,blue tees
+hardware,ios,1192480582,Garmin Golf,Garmin International,2017-05-31,7339.0,4.60703,garmin
+hardware,ios,1449021143,TAG Heuer Golf - GPS & 3D Maps,LVMH Swiss Manufactures SA,2019-03-24,3415.0,4.72649,tag heuer
+hardware,ios,1144077203,Shot Scope,Shot Scope Technologies Limited,2016-09-08,1348.0,4.60682,shot scope
+new_entrant_2025plus,ios,6474037999,WhyGolf: Golf GPS & Scorecard,"WhyGolf, LLC",2025-07-03,1928.0,4.73133,
+new_entrant_2025plus,ios,6504957371,"GolfN: Play Golf, Earn Rewards","GolfN, Inc.",2025-06-09,611.0,4.52372,
+new_entrant_2025plus,ios,6479811159,"Yards Golf: Play, Earn, Win","Quick 18, Inc.",2025-05-08,251.0,4.77291,
+new_entrant_2025plus,ios,6749336413,Grassy: AI Golf Companion,Jacob Safar,2025-08-05,88.0,4.875,
+new_entrant_2025plus,ios,6754779305,AI Golf Caddie & Stats: Barkie,"Barkie AI, LLC",2026-02-03,37.0,4.45946,
+new_entrant_2025plus,ios,6761285264,Matchups: Golf GPS & Scorecard,MATCHUPS LLC,2026-10-01,35.0,5.0,
+phone_only,ios,892700751,18Birdies: Golf GPS Tracker,18Birdies LLC,2014-07-06,307167.0,4.91929,
+phone_only,ios,332116103,SwingU Golf GPS by Golf Genius,"Swing By Swing Golf, LLC",2009-10-16,136368.0,4.73292,
+phone_only,ios,322399059,GolfLogix: 3D Golf GPS,"GolfLogix, Inc.",2009-07-30,110477.0,4.73506,
+phone_only,ios,622851626,Golfshot Golf GPS Range Finder,"Golf Genius Mobile, LLC",2013-06-06,79265.0,4.75993,
+phone_only,ios,532085262,TheGrint: Golf Handicap,GRINT LLC,2012-08-28,33978.0,4.85229,
+phone_only,ios,601375319,Golf GPS Range Finder: ForeFun,InfoTalk LLC,2013-02-16,33795.0,4.66841,
+phone_only,ios,794462227,Hole19: Golf GPS Range Finder,"Stat Track Technologies - Servicos Tecnologicos para o Desporto, Lda.",2014-04-10,22775.0,4.7438,
+phone_only,ios,446320556,Golf Pad GPS Range Finder,Contorra LLC,2011-06-30,22447.0,4.77609,
+phone_only,ios,491796218,GHIN: Handicap Index® & GPS,United States Golf Association,2012-01-31,20932.0,4.74174,
