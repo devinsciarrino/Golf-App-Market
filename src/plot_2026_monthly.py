@@ -75,7 +75,7 @@ for d, label, h, color in MILESTONES:
 ft.frame(fig, f"Independent golf GPS app releases grew ~{growth:.0f}× during {YEAR}",
          f"New independent golf GPS apps per month, US App Store + Google Play; apps on both stores count once "
          f"(Jan–{pd.Timestamp(YEAR, max(x), 1):%b} {YEAR})",
-         note=f"Excludes single-course/club apps (~{club_avg:.0f}/month, flat). Apps still listed on "
+         note=f"Excludes single-course/club apps (~{club_avg:.0f}/month). Apps still listed on "
               f"{last:%b %-d, %Y}; {YEAR} apps have had little time to be removed, so earlier months are slightly "
               "undercounted.", plot_height=440)
 ft.save(fig, ROOT / "figures/golf_gps_2026_monthly.png")

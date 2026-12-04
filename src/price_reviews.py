@@ -67,7 +67,8 @@ def subthemes(r: pd.DataFrame) -> pd.DataFrame:
     n = r[r.neg_price].groupby(["group", "store", "app"]).size()
     per = r[r.neg_price].groupby(["group", "store", "app"])[list(SUB)].mean()[n >= 20]
     s = per.groupby("group").mean().T
-    s.loc["(none matched)"] = (~r[r.neg_price][list(SUB)].any(axis=1)).groupby(r.group).mean()
+    none = ~r[r.neg_price][list(SUB)].any(axis=1)
+    s.loc["(none matched)"] = none.groupby([r.group, r.store, r.app]).mean()[n >= 20].groupby(level=0).mean()
     s.to_csv(OUT / "price_subthemes.csv")
     return s
 

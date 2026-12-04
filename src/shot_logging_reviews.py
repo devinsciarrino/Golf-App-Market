@@ -46,8 +46,12 @@ THEMES = {
         r"(missed |missing |wrong )?shots",
     "Phone in the pocket": r"phone in (my|your|the) pocket|phone (in|on) (my|the) (bag|cart|hip)|"
         r"(don'?t|do not|hate|dislike) [^.!?]{0,30}phone",
-    "Learns my club distances": r"(know|learn|see|track)s? (my |how far|exactly)[^.!?]{0,30}(distance|club|hit)|"
-        r"club distances?|how far (i|you) (hit|really)",
+    # "club distances" alone is also a SHOT selection keyword, so a bare mention must not count here:
+    # the theme needs wording about learning or knowing them
+    "Learns real club distances": r"(know|learn|see|understand|discover|find out)(s|ing|ed)? "
+        r"(my |your |exactly |how far|the )[^.!?]{0,30}(distances?|clubs?|hit)|"
+        r"how far (i|you|we) (really |actually |truly )?hit|"
+        r"(real|true|actual) (club |carry )?distances|(accurate|exact) club distances",
 }
 THEME_RES = {k: re.compile(v, re.I) for k, v in THEMES.items()}
 

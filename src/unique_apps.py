@@ -7,7 +7,8 @@ look-alike titles from different developers stay separate apps.
 
     unique_apps(listings) -> one row per app: app_key, stores ("ios" / "android" / "both"), released (first
                              launch on either store), is_club_app, ratings (both stores), plus the iOS
-                             listing's last_updated / released when there is one
+                             listing's last_updated / released when there is one, and upd_released /
+                             upd_last_updated from the iOS listing or, for Android-only apps, the Play one
 Run: uv run python src/unique_apps.py   (prints listings vs. unique apps per year)
 """
 
@@ -19,6 +20,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+# Main crawl date. A later top-up (Dec 4) found a few apps released after it; counts stop here.
+CUTOFF = pd.Timestamp("2026-12-02")
 
 
 def _title(s) -> str:
@@ -63,18 +66,25 @@ def unique_apps(listings: pd.DataFrame) -> pd.DataFrame:
     out["ios_released"] = ios.released
     out["ios_last_updated"] = ios.last_updated if "last_updated" in ios else pd.NaT
     out["ios_ratings"] = ios.ratings
+    # update signal from one listing: the iOS one when the app has one, otherwise Android
+    andr = d[d.store == "android"].drop_duplicates("app_key").set_index("app_key")
+    has_ios = out.index.isin(ios.index)
+    out["upd_store"] = pd.Series(has_ios, index=out.index).map({True: "ios", False: "android"})
+    for col in ("released", "last_updated"):
+        if col in d:
+            out[f"upd_{col}"] = ios[col].reindex(out.index).where(has_ios, andr[col].reindex(out.index))
     return out.drop(columns="n_stores").reset_index()
 
 
 def load_unique() -> pd.DataFrame:
     a = pd.read_csv(ROOT / "data/processed/apps.csv", dtype={"app_id": str},
                     parse_dates=["released", "last_updated"])
-    return unique_apps(a[a.released.notna()])
+    return unique_apps(a[a.released.notna() & (a.released <= CUTOFF)])
 
 
 if __name__ == "__main__":
     a = pd.read_csv(ROOT / "data/processed/apps.csv", dtype={"app_id": str}, parse_dates=["released"])
-    a = a[a.released.notna()]
+    a = a[a.released.notna() & (a.released <= CUTOFF)]
     u = unique_apps(a)
     for club in (False, True):
         lst = a[a.is_club_app == club].released.dt.year.value_counts().sort_index()

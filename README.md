@@ -12,15 +12,16 @@ paid data sources.
 
 ### 1. The flood
 
-Independent golf GPS app releases went from about 15–30 a year through 2024 to 59 in 2025 and 305 in 2026
+Independent golf GPS app releases went from about 15–30 a year in 2020–24 to 60 in 2025 and 312 in 2026
 (both stores, still listed today). An app on both the App Store and Google Play counts once, in the year it
 first launched.
 
 ![Independent golf GPS apps by release year](figures/apps_per_year.png)
 
-Correcting for apps that have since been removed, that is roughly 50–65 a year before 2025, about 110 in 2025
-and about 480 in 2026. Compared at the same age, each store has 3.4–4.5 times as many under-one-year-old golf
-apps today as in 2021. In 2026 alone, monthly releases rose from 6 in January to more than 40 a month from
+Adjusting for apps that have since been removed and for apps the search missed, that is roughly 55–80 a year
+in 2020–24, about 110 in 2025 and about 475 in 2026. (For 2026 most of that adjustment is for missed apps;
+few have been removed yet.) Compared at the same age, each store has 3.2–4.4 times as many under-one-year-old
+independent golf apps today as in 2021. In 2026 alone, monthly releases rose from 6 in January to more than 40 a month from
 September to November.
 
 ![Golf GPS apps released per month in 2026](figures/golf_gps_2026_monthly.png)
@@ -28,8 +29,8 @@ September to November.
 ### 2. Most won't last
 
 Of golf apps that were young in 2021, 38% are still listed five years later. Applying those rates to the
-2025–26 wave, about 40% (≈145 of 361) should survive five years. That is probably an upper bound, because apps
-that are cheap to build are also cheap to abandon. Already, 58% of the new apps have no ratings in either
+2025–26 wave, about 40% (≈149 of 369) should survive five years. That is probably an upper bound, because apps
+that are cheap to build are also cheap to abandon. Already, 57% of the new apps have no ratings in either
 store.
 
 ![Survival forecast for the 2025–26 apps](figures/eda/survival_forecast.png)
@@ -54,10 +55,12 @@ are dominated by the hardware itself.
 
 ![What 1–2 star reviews mention, hardware vs phone-only](figures/eda/complaint_drivers.png)
 
-### 4. Hardware costs stars
+### 4. Hardware apps get harsher written reviews
 
-Apps that depend on external hardware (Garmin, Arccos, Shot Scope, Bushnell and others) are rated about half
-a star lower than phone-only apps in every year since 2020.
+In written reviews, apps that depend on external hardware (Garmin, Arccos, Shot Scope, Bushnell and others)
+score lower than phone-only apps in every year since 2020: 0.3–0.8 stars lower on Google Play, about half a
+star on average. Their store ratings, which include star-only ratings, are not lower (mean
+of the reviewed listings, hardware vs phone-only: App Store 4.7 vs 4.8, Google Play 4.6 vs 4.2), so this is about what people bother to write, not the star average shoppers see.
 
 ![Mean rating per app](figures/eda/app_ratings.png)
 
@@ -87,8 +90,8 @@ reliability (5%).
 ### 7. Automatic shot tracking still needs fixing by hand
 
 Among reviews that mention shot tracking, users of automatic hardware trackers write about fixing shots by hand
-five times as often as users of phone apps (11% vs 2%). Effort complaints are similar for both (3%). The
-most common thing either group says is that they like learning their real club distances.
+five times as often as users of phone apps (11% vs 2%), and about missed or wrong shots three times as often
+(6% vs 2%). Effort complaints are similar for both (3%).
 
 ![Shot logging themes](figures/eda/shot_logging_themes.png)
 
@@ -100,8 +103,10 @@ none of the big apps offer it.
 
 ### 9. Smaller findings
 
-**Green reading / 3D greens** come up in only 0.6% of reviews. A quarter of those reviewers paid
-specifically for it, and a third of those payers say it isn't available for their course or is broken.
+**Green reading / 3D greens** comes up in about 1% of reviews (1.2% averaged across apps, 0.6% of all
+reviews pooled). That is rare, but so is almost every feature except watch support (16%): green reading comes
+up about as often as AI caddies and more than flyovers. A quarter of those reviews mention paying for it, and
+a third of those say it isn't available for their course or is broken.
 
 ![How often features come up in reviews](figures/eda/greens_mentions.png)
 
@@ -118,27 +123,32 @@ syncs. AI round reports are untested in reviews: almost all AI mentions are abou
 | --- | --- | --- |
 | iTunes Search & Lookup API | iOS app inventory (43 search terms) | `src/collect_apps.py` |
 | Google Play (via `google-play-scraper`) | Android inventory, search plus similar-app crawl | `src/collect_apps.py` |
-| Google Play reviews | Reviews since Jan 2020 for 43 curated apps | `src/collect_reviews.py` |
+| Google Play reviews | Reviews since Jan 2020 for 43 curated store listings | `src/collect_reviews.py` |
 | Apple customer-reviews RSS feed | Newest ≤500 reviews per iOS app | `src/collect_reviews.py` |
 | Kaggle snapshots ([Play, Jun 2021](https://www.kaggle.com/datasets/gauthamp10/google-playstore-apps), [App Store, Oct 2021](https://www.kaggle.com/datasets/gauthamp10/apple-appstore-apps)) | Full-store lists, for survivorship | `src/survivorship.py` |
 
-- **Inventory:** 1,463 golf GPS listings (`data/processed/apps.csv`), classified by regex. Golf-club apps
-  from white-label vendors (783 listings) are flagged and kept separate.
+- **Inventory:** 1,972 golf GPS listings (`data/processed/apps.csv`), classified by regex. Single-course /
+  club apps, mostly from white-label vendors (1,273 listings), are flagged and kept separate. iOS games are
+  excluded by primary category only (many course and GPS apps list Games as a second category).
 - **Apps vs. listings:** an app on both stores has two listings. App counts merge them into one app
   (`src/unique_apps.py`): two listings match when they share a bundle ID, or the same title and developer.
   The rule is strict, so a few cross-store pairs with different names stay counted twice. Review analyses
   stay per listing, since each store has its own reviews.
-- **Reviews:** about 32,000 reviews of 40+ apps in three groups: phone-only, hardware companion, and new
-  entrants (2025+). Raw review text is **not** in this repo; rerun `collect_reviews.py` to rebuild it.
+- **Reviews:** about 32,000 reviews from 41 store listings (26 apps) in three groups: phone-only, hardware
+  companion, and new entrants (2025+). About 82% are from Google Play. Raw review text is **not** in this
+  repo; rerun `collect_reviews.py` to rebuild it.
 
 ## Method notes and caveats
 
 - **Survivorship:** apps removed from the stores are invisible today. Removal rates come from comparing
   the 2021 snapshots with today's stores; those rates are used to adjust historical counts and to forecast
-  the new wave.
+  the new wave. The adjusted counts also divide by the search's recall (the share of still-listed 2021 golf
+  GPS apps it finds: 64–84% by store for independent apps), assuming it misses new apps at the same rate.
 - **Review themes** are keyword-tagged (`src/aspects.py` and each analysis script), not hand-labeled. A review
   can match several themes. Shares are averaged across apps so that one high-volume app (Garmin) can't
-  dominate.
+  dominate. Keyword tags are approximate: in spot checks, fewer than half of "GPS accuracy" matches were
+  accuracy complaints (so ~5% is an upper bound), "pairing & sync" also catches general connection errors,
+  and about 37% of phone-only price complaints (45% for hardware) fit none of the price types.
 - **iOS reviews** come from Apple's RSS feed, which only serves the newest ~500 per app, so trends over time
   use Android only.
 - **Written reviews skew negative** compared with star-only ratings.
@@ -174,5 +184,6 @@ in a shared style (`src/flow_theme.py`) and saved as PNGs through Kaleido, which
 | `shot_logging_reviews.py`, `round_report_reviews.py`, `greens_reviews.py` | Feature deep dives |
 | `plot_competition_map.py` | Competition map |
 
-Store data reflects December 2, 2026. Store listings and reviews belong to their authors and the app stores;
+Store data reflects December 2, 2026 (a top-up crawl on December 4 added apps the original filter had
+skipped; counts stop at December 2). Store listings and reviews belong to their authors and the app stores;
 figures quote only short excerpts.

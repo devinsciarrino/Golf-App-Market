@@ -31,7 +31,7 @@ GREENS = re.compile(
 NOT_GREENS = re.compile(r"fairway/green|name of my company", re.I)
 
 STANCE = {  # label -> pattern applied to the mention sentences (plus rating where noted)
-    "Paid / upgraded for it": r"\b(paid|pay|paying|bought|buy|purchas|upgrad|premium|subscri|pro version|membership|"
+    "Mentions paying for it": r"\b(paid|pay|paying|bought|buy|purchas|upgrad|premium|subscri|pro version|membership|"
                               r"\$\d+|bucks|enhanced)",
     "Not on my course": r"(not|n't|isn'?t|no)\b[^.!?]{0,40}\b(available|support|have|on here|included)|"
                         r"(none|not a single) of the courses|my (home )?course|courses? (i play|in my area)|"
@@ -88,20 +88,21 @@ def fig_mentions(rates: pd.Series) -> None:
     r = rates.sort_values(ascending=False)
     fig, h, left = ft.hbars(list(r.index), [("", r.values, ft.MUTED)], fmt=lambda v: f"{v:.1%}")
     fig.data[0].marker.color = [PHONE if k == "Green reading / 3D greens" else ft.MUTED for k in r.index]
-    ft.frame(fig, "Green reading rarely comes up in reviews",
-             "Share of all reviews mentioning each feature; average across 2020+ app listings with 100+ reviews",
+    ft.frame(fig, "Apart from watches, features rarely come up in reviews; green reading is mid-pack",
+             "Share of all reviews mentioning each feature; average across app listings with 100+ reviews "
+             "(reviews since 2020)",
              plot_height=h, left=left)
     ft.save(fig, FIG / "greens_mentions.png")
 
 
 def fig_stance(m: pd.DataFrame) -> pd.Series:
-    cols = ["Likes / uses it", "Paid / upgraded for it", "Not on my course", "Broken / locked out",
+    cols = ["Likes / uses it", "Mentions paying for it", "Not on my course", "Broken / locked out",
             "Wants it / missing", "Don't need it / slows play", "Needs an off switch (rules)"]
     s = m[cols].mean().sort_values()
     d = s.iloc[::-1]
     fig, h, left = ft.hbars(list(d.index), [("", d.values, PHONE)],
                             label_texts=[[f"{v:.0%}  ({int(m[k].sum())})" for k, v in d.items()]])
-    ft.frame(fig, "When green reading comes up, it's often what people paid for",
+    ft.frame(fig, "When green reading comes up, a quarter of reviews mention paying",
              f"What the {len(m)} reviews mentioning green maps / green reading say (keyword-tagged, can overlap)",
              plot_height=h, left=left)
     ft.save(fig, FIG / "greens_stance.png")
@@ -121,7 +122,7 @@ def main() -> None:
     fig_mentions(rates)
     s = fig_stance(m)
     print("\nStances:\n" + (s * 100).round(1).to_string())
-    paid = m["Paid / upgraded for it"]
+    paid = m["Mentions paying for it"]
     print(f"\nOf the 'paid for it' mentions: {m[paid].rating.mean():.2f} mean rating; "
           f"{(m[paid][['Not on my course', 'Broken / locked out']].any(axis=1)).mean():.0%} say it's missing "
           "for their course or broken")

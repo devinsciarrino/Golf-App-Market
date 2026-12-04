@@ -122,6 +122,12 @@ def classify(title: str, developer: str, description: str, is_game: bool) -> dic
     }
 
 
+def ios_is_game(r: dict) -> bool:
+    """A game by its primary category only. Many golf course and GPS apps list Games as a second category;
+    the 2021 snapshot (survivorship.py) also only has the primary genre."""
+    return r.get("primaryGenreName") == "Games"
+
+
 # --- cache helpers --------------------------------------------------------
 def load(path: Path) -> dict:
     return json.loads(path.read_text()) if path.exists() else {}
@@ -168,7 +174,7 @@ def collect_ios() -> dict:
 
     def ios_is_golf(r):
         return classify(r.get("trackName", ""), r.get("sellerName", ""), r.get("description", ""),
-                        "Games" in r.get("genres", []))["is_golf"]
+                        ios_is_game(r))["is_golf"]
 
     sellers = {str(r["artistId"]) for r in apps.values() if ios_is_golf(r)}
     for sid in sorted(sellers - done_sellers):
@@ -192,7 +198,7 @@ def ios_rows(apps: dict) -> list[dict]:
         if tid.startswith("_"):
             continue
         c = classify(r.get("trackName", ""), r.get("sellerName", ""), r.get("description", ""),
-                     "Games" in r.get("genres", []))
+                     ios_is_game(r))
         rows.append({
             "store": "ios", "app_id": tid, "bundle_id": r.get("bundleId"),
             "title": r.get("trackName"), "developer": r.get("sellerName"),
@@ -248,7 +254,7 @@ def collect_android(ios_apps: dict, hops: int = 2) -> dict:
     ios_names = sorted({re.split(r"[:\-–|]", r["trackName"])[0].strip()
                         for k, r in ios_apps.items() if not k.startswith("_")
                         and classify(r.get("trackName", ""), r.get("sellerName", ""),
-                                     r.get("description", ""), "Games" in r.get("genres", []))["is_golf"]})
+                                     r.get("description", ""), ios_is_game(r))["is_golf"]})
     queries = SEARCH_TERMS + [n for n in ios_names if n]
     for i, q in enumerate(queries):
         if q in done_q:

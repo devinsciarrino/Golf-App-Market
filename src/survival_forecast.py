@@ -4,8 +4,8 @@
    Early signals at snapshot time: has any ratings; updated 30+ days after launch.
    Outcome: still listed in the US store in Dec 2026 (alive_*.json from survivorship.py), about 5 years later.
 2. Today's cohort: unique independent golf GPS apps first released Jan 2025 - Nov 2026 (an app on both
-   stores counts once; unique_apps.py), same signals measured at the Dec 2 2026 crawl. Apps with an iOS
-   listing use its update dates; ratings are summed across both stores.
+   stores counts once; unique_apps.py), same signals measured at the Dec 2 2026 crawl. Update dates come from
+   the app's iOS listing, or its Google Play listing for Android-only apps; ratings are summed across both stores.
 3. Forecast: apply each signal group's 2021 -> 2026 survival rate to today's cohort.
 
 The signals predict survival; they don't cause it. Updates and delisting both reflect whether the developer is
@@ -78,30 +78,31 @@ def training() -> pd.DataFrame:
 
 
 def today() -> pd.DataFrame:
-    """One row per unique app. store = the listing the forecast uses: iOS when the app has one (it carries the
-    update signal), otherwise Android (ratings only)."""
+    """One row per unique app. store = the listing whose update dates the forecast uses: iOS when the app has
+    one, otherwise Android."""
     a = load_unique()
     a = a[~a.is_club_app.astype(bool)].copy()
     a = a[(a.released >= "2025-01-01") & (a.released < "2026-12-01")]
     a["app_id"] = a.app_key
-    a["store"] = a.ios_released.notna().map({True: "ios", False: "android"})
+    a["store"] = a.upd_store
     a["age"] = (TODAY - a.released).dt.days
-    a["days_since_update"] = (TODAY - a.ios_last_updated).dt.days
-    a["group"] = group(a.ratings > 0, (a.ios_last_updated - a.ios_released).dt.days >= 30)
+    a["has_update_dates"] = a.upd_last_updated.notna() & a.upd_released.notna()
+    a["days_since_update"] = (TODAY - a.upd_last_updated).dt.days
+    a["group"] = group(a.ratings > 0, (a.upd_last_updated - a.upd_released).dt.days >= 30)
     return a
 
 
-def fig(rates: pd.DataFrame, now: pd.DataFrame, expected: float, n_all: int, n_young: int) -> None:
+def fig(rates: pd.DataFrame, now: pd.DataFrame, expected: float, n_all: int, n_young: int, n_nodate: int) -> None:
     fig, h, left = ft.hbars(GROUPS, [("", rates.survival, PHONE)], xmax=1.0, row_px=58,
                             label_texts=[[f"{rates.survival[g]:.0%} survived  n={rates.n[g]}   ·   "
                                           f"today: {now.get(g, 0)} new apps" for g in GROUPS]])
     fig.update_xaxes(range=[0, 1.0], tickvals=[0, 0.25, 0.5, 0.75, 1])
     ft.frame(fig, f"About {expected / n_all:.0%} of the new wave should last 5 years: {expected:.0f} of {n_all} apps",
              "Share of 3–23-month-old golf apps in 2021 still listed in 2026, by early signals; "
-             "right: today's 3+ month-old 2025–26 apps on iOS",
-             note=f"Counts unique apps (one per app across both stores). Total also counts Android-only apps (ratings only) "
-                  f"and {n_young} apps under 3 months old. "
-                  "Signals predict survival; they don't cause it.", plot_height=h, left=left)
+             "right: today's 3+ month-old 2025–26 apps",
+             note=f"Counts unique apps (one per app across both stores). Total also counts {n_young} apps under 3 months "
+                  + (f"old and {n_nodate} without update dates (ratings only). " if n_nodate else "old. ")
+                  + "Signals predict survival; they don't cause it.", plot_height=h, left=left)
     ft.save(fig, FIG / "survival_forecast.png")
 
 
@@ -111,7 +112,7 @@ def main() -> None:
     n_young_train = int((t.age < MIN_AGE_DAYS).sum())
     t = t[t.age >= MIN_AGE_DAYS]
     rates = t.groupby("group").alive.agg(survival="mean", n="size").reindex(GROUPS)
-    by_ratings = t.groupby(t.ratings > 0).alive.mean()  # for Android today (no update dates in the crawl)
+    by_ratings = t.groupby(t.ratings > 0).alive.mean()  # for apps today without update dates
     print(f"Training: {len(t)} golf apps aged {MIN_AGE_DAYS}-{MAX_AGE_DAYS} days in the 2021 snapshots; "
           f"{t.alive.mean():.0%} still listed in Dec 2026")
     print(rates.round(3).to_string())
@@ -120,30 +121,33 @@ def main() -> None:
     all_new = today()
     young = all_new[all_new.age < MIN_AGE_DAYS]
     old = all_new[all_new.age >= MIN_AGE_DAYS]
-    ios, andr = old[old.store == "ios"], old[old.store == "android"]
-    now = ios.group.value_counts().reindex(GROUPS).fillna(0).astype(int)
-    exp_ios = float((now * rates.survival).sum())
-    exp_andr = float((andr.ratings > 0).map(by_ratings).sum())
+    dated, nodate = old[old.has_update_dates], old[~old.has_update_dates]
+    now = dated.group.value_counts().reindex(GROUPS).fillna(0).astype(int)
+    exp_dated = float((now * rates.survival).sum())
+    exp_nodate = float((nodate.ratings > 0).map(by_ratings).sum())
     exp_young = len(young) * young_rate
-    expected = exp_ios + exp_andr + exp_young
+    expected = exp_dated + exp_nodate + exp_young
     print(f"\nToday: {len(all_new)} unique independent golf GPS apps released 2025-01..2026-11")
-    print(f"  iOS, {MIN_AGE_DAYS}+ days: {len(ios)} -> {exp_ios:.0f} expected survivors")
+    print(f"  {MIN_AGE_DAYS}+ days with update dates: {len(dated)} "
+          f"({(dated.store == 'ios').sum()} iOS, {(dated.store == 'android').sum()} Android-only) "
+          f"-> {exp_dated:.0f} expected survivors")
     print(now.to_string())
-    print(f"  Android, {MIN_AGE_DAYS}+ days: {len(andr)} -> {exp_andr:.0f} (ratings-only rates)")
+    print(f"  {MIN_AGE_DAYS}+ days, no update dates: {len(nodate)} -> {exp_nodate:.0f} (ratings-only rates)")
     print(f"  Under {MIN_AGE_DAYS} days: {len(young)} -> {exp_young:.0f} (2021 rate for apps that young: "
           f"{young_rate:.0%}, n={n_young_train})")
     print(f"Forecast 5-year survivors: {expected:.0f} of {len(all_new)} ({expected / len(all_new):.0%})")
     print(f"\nState today: zero ratings {(all_new.ratings == 0).mean():.0%} (median {all_new.ratings.median():.0f}); "
-          f"iOS {MIN_AGE_DAYS}+ days: never updated after launch {(ios.group.str.contains('never')).mean():.0%}, "
-          f"no update in 90+ days {(ios.days_since_update >= 90).mean():.0%}")
-    ios_all = all_new[all_new.store == "ios"]
+          f"{MIN_AGE_DAYS}+ days: never updated after launch {(dated.group.str.contains('never')).mean():.0%}, "
+          f"no update in 90+ days {(dated.days_since_update >= 90).mean():.0%} "
+          f"(iOS only: {(dated[dated.store == 'ios'].days_since_update >= 90).mean():.0%})")
+    with_dates = all_new[all_new.has_update_dates]
     by_q = all_new.groupby(all_new.released.dt.to_period("Q")).agg(
         n=("app_id", "size"), zero_ratings=("ratings", lambda s: (s == 0).mean()))
-    by_q["ios_stale_90d"] = ios_all.groupby(ios_all.released.dt.to_period("Q")).days_since_update.apply(
+    by_q["stale_90d"] = with_dates.groupby(with_dates.released.dt.to_period("Q")).days_since_update.apply(
         lambda s: (s >= 90).mean())
     print("\nBy release quarter:\n" + by_q.round(2).to_string())
-    fig(rates, now, expected, len(all_new), len(young))
-    out = rates.assign(today_ios_n=now, expected_survivors=now * rates.survival)
+    fig(rates, now, expected, len(all_new), len(young), len(nodate))
+    out = rates.assign(today_n=now, expected_survivors=now * rates.survival)
     out.to_csv(OUT / "survival_forecast.csv")
     print(f"\nfigure -> {FIG / 'survival_forecast.png'}")
 

@@ -156,7 +156,8 @@ def analyze(snap: pd.DataFrame) -> None:
     young = snap[snap.age_at_snap.between(0, 1)]
     hz = young.groupby(["store", "club_title"]).agg(n=("alive", "size"), alive=("alive", "sum"),
                                                     age=("age_at_snap", "mean")).reset_index()
-    hz["years_observed"] = [(TODAY - snap_date[s]).days / 365.25 + a for s, a in zip(hz.store, hz.age)]
+    # survival is observed from the snapshot to today (the apps had already lived to their age at the snapshot)
+    hz["years_observed"] = [(TODAY - snap_date[s]).days / 365.25 for s in hz.store]
     hz["survival"] = hz.alive / hz.n
     hz["annual_hazard"] = 1 - hz.survival ** (1 / hz.years_observed)
     print("\nannual removal rate (young 2021 apps):"); print(hz.round(3).to_string(index=False))
@@ -190,7 +191,7 @@ def analyze(snap: pd.DataFrame) -> None:
 
     # 4) survival-adjusted release counts for the analysis population (apps.csv)
     g = pd.read_csv(OUT / "apps.csv", dtype={"app_id": str}, parse_dates=["released"])
-    g = g[g.released.notna()]
+    g = g[g.released.notna() & (g.released <= TODAY)]
     g["year"] = g.released.dt.year
     cnt = g.groupby(["store", "is_club_app", "year"]).size().rename("observed").reset_index()
     h = hz.set_index(["store", "club_title"]).annual_hazard

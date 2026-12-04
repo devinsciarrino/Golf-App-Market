@@ -44,7 +44,7 @@ fig.add_annotation(x=9.5 + 1 / 12, y=1, yref="paper", xanchor="right", yanchor="
                    align="right", text="“VIBE CODING” COINED<br>FEB 2025",
                    font=dict(family=ft.MONO, size=12, color=ft.TEXT_DIM))
 
-ft.frame(fig, "Independent golf GPS apps surged in 2025–26; club apps stayed flat",
+ft.frame(fig, "Independent golf GPS apps surged in 2025–26; club apps grew slowly",
          f"Golf GPS apps by first release year, US App Store + Google Play; apps on both stores count once "
          f"(2026 through {last_date:%b %-d})",
          note="*Partial year. Counts only apps still listed in Dec 2026; apps removed from the stores are not "
