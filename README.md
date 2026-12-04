@@ -12,23 +12,25 @@ paid data sources.
 
 ### 1. The flood
 
-Independent golf GPS app releases went from about 20–30 a year through 2024 to 73 in 2025 and 349 in 2026
-(both stores, still listed today).
+Independent golf GPS app releases went from about 15–30 a year through 2024 to 59 in 2025 and 305 in 2026
+(both stores, still listed today). An app on both the App Store and Google Play counts once, in the year it
+first launched.
 
 ![Independent golf GPS apps by release year](figures/apps_per_year.png)
 
-Correcting for apps that have since been removed, that is roughly 70 a year before 2025, 135 in 2025 and
-about 550 in 2026. Compared at the same age, there are 3.4–4.5 times as many under-one-year-old golf apps today
-as in 2021. In 2026 alone, monthly releases rose from 7 in January to about 50 a month from September to
-November.
+Correcting for apps that have since been removed, that is roughly 50–65 a year before 2025, about 110 in 2025
+and about 480 in 2026. Compared at the same age, each store has 3.4–4.5 times as many under-one-year-old golf
+apps today as in 2021. In 2026 alone, monthly releases rose from 6 in January to more than 40 a month from
+September to November.
 
 ![Golf GPS apps released per month in 2026](figures/golf_gps_2026_monthly.png)
 
 ### 2. Most won't last
 
 Of golf apps that were young in 2021, 38% are still listed five years later. Applying those rates to the
-2025–26 wave, about 40% (≈167 of 419) should survive five years. That is probably an upper bound, because apps
-that are cheap to build are also cheap to abandon. Already, 62% of the new apps have no ratings.
+2025–26 wave, about 40% (≈145 of 361) should survive five years. That is probably an upper bound, because apps
+that are cheap to build are also cheap to abandon. Already, 58% of the new apps have no ratings in either
+store.
 
 ![Survival forecast for the 2025–26 apps](figures/eda/survival_forecast.png)
 
@@ -124,6 +126,10 @@ syncs. AI round reports are untested in reviews: almost all AI mentions are abou
 
 - **Inventory:** 1,463 golf GPS listings (`data/processed/apps.csv`), classified by regex. Golf-club apps
   from white-label vendors (783 listings) are flagged and kept separate.
+- **Apps vs. listings:** an app on both stores has two listings. App counts merge them into one app
+  (`src/unique_apps.py`): two listings match when they share a bundle ID, or the same title and developer.
+  The rule is strict, so a few cross-store pairs with different names stay counted twice. Review analyses
+  stay per listing, since each store has its own reviews.
 - **Reviews:** about 32,000 reviews of 40+ apps in three groups: phone-only, hardware companion, and new
   entrants (2025+). Raw review text is **not** in this repo; rerun `collect_reviews.py` to rebuild it.
 

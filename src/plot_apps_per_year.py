@@ -1,6 +1,7 @@
 """Figure: golf GPS apps released per year (US App Store + Google Play), independent vs. club apps.
 
-Counts apps still listed today by original release year (survivorship: removed apps are missing).
+Counts unique apps still listed today by first release year (an app on both stores counts once, dated by its
+first launch; see unique_apps.py). Survivorship: removed apps are missing.
 Run: uv run python src/plot_apps_per_year.py  ->  figures/apps_per_year.png
 """
 
@@ -12,12 +13,12 @@ import plotly.graph_objects as go
 
 sys.path.insert(0, str(Path(__file__).parent))
 import flow_theme as ft  # noqa: E402
+from unique_apps import load_unique  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 START = 2015
 
-df = pd.read_csv(ROOT / "data/processed/apps.csv", parse_dates=["released"])
-df = df[df.released.notna()]
+df = load_unique()
 df["year"] = df.released.dt.year
 t = (df[df.year >= START].groupby(["year", "is_club_app"]).size().unstack(fill_value=0)
      .rename(columns={False: "independent", True: "club"}))
@@ -44,7 +45,8 @@ fig.add_annotation(x=9.5 + 1 / 12, y=1, yref="paper", xanchor="right", yanchor="
                    font=dict(family=ft.MONO, size=12, color=ft.TEXT_DIM))
 
 ft.frame(fig, "Independent golf GPS apps surged in 2025–26; club apps stayed flat",
-         f"Golf GPS apps by original release year, US App Store + Google Play (2026 through {last_date:%b %-d})",
+         f"Golf GPS apps by first release year, US App Store + Google Play; apps on both stores count once "
+         f"(2026 through {last_date:%b %-d})",
          note="*Partial year. Counts only apps still listed in Dec 2026; apps removed from the stores are not "
               "included, so earlier years are undercounted.", plot_height=430)
 ft.save(fig, ROOT / "figures/apps_per_year.png")

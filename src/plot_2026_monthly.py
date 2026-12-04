@@ -1,5 +1,6 @@
-"""Figure: independent (non-club) golf GPS apps released per month in the current year, by store,
-against the previous year's monthly average.
+"""Figure: unique independent (non-club) golf GPS apps released per month in the current year, by which
+stores they are on, against the previous year's monthly average. An app on both stores counts once, in the
+month of its first launch (unique_apps.py).
 Run: uv run python src/plot_2026_monthly.py  ->  figures/golf_gps_2026_monthly.png
 """
 
@@ -11,10 +12,13 @@ import plotly.graph_objects as go
 
 sys.path.insert(0, str(Path(__file__).parent))
 import flow_theme as ft  # noqa: E402
+from unique_apps import load_unique  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 YEAR = 2026
-IOS, ANDROID = ft.NEON, "#6f9e2a"  # one hue, two steps: both stores are independent phone apps
+# one hue in three steps: all are independent phone apps, split by where they are published
+SEGMENTS = [("both", "Both stores", ft.NEON), ("ios", "App Store only", "#8cc43a"),
+            ("android", "Google Play only", "#5a8226")]
 # Milestones: (date, label, label height as a share of the tallest bar, color).
 # A month's bar spans x = month ± 0.5. Author's own milestones in full white, outside events dimmer.
 MILESTONES = [
@@ -23,11 +27,12 @@ MILESTONES = [
     (pd.Timestamp(2026, 11, 26), "RELEASED MY APP<br>THANKSGIVING, NOV 26", 1.16, ft.TEXT),
 ]
 
-df = pd.read_csv(ROOT / "data/processed/apps.csv", parse_dates=["released"])
-ind = df[~df.is_club_app & df.released.notna()]
+df = load_unique()
+ind = df[~df.is_club_app]
 last = ind.released.max()
 cur = ind[(ind.released.dt.year == YEAR) & (ind.released < last.to_period("M").start_time)]  # drop partial month
-m = cur.groupby([cur.released.dt.month, "store"]).size().unstack(fill_value=0).reindex(columns=["ios", "android"])
+m = (cur.groupby([cur.released.dt.month, "stores"]).size().unstack(fill_value=0)
+     .reindex(columns=[k for k, _, _ in SEGMENTS], fill_value=0))
 prev_avg = (ind.released.dt.year == YEAR - 1).sum() / 12
 club_avg = (df.is_club_app & (df.released.dt.year == YEAR)).sum() / len(m)
 total = m.sum(axis=1)
@@ -36,12 +41,10 @@ x = list(m.index)
 growth = total[max(x)] / total[min(x)]
 fig = go.Figure()
 gap = dict(width=2, color=ft.NAVY_950)
-fig.add_bar(x=x, y=m.ios, name="App Store", marker=dict(color=IOS, line=gap),
-            hovertemplate="%{customdata}: %{y} on the App Store<extra></extra>",
-            customdata=[pd.Timestamp(YEAR, mo, 1).strftime("%b") for mo in x])
-fig.add_bar(x=x, y=m.android, name="Google Play", marker=dict(color=ANDROID, line=gap),
-            hovertemplate="%{customdata}: %{y} on Google Play<extra></extra>",
-            customdata=[pd.Timestamp(YEAR, mo, 1).strftime("%b") for mo in x])
+months = [pd.Timestamp(YEAR, mo, 1).strftime("%b") for mo in x]
+for key, name, color in SEGMENTS:
+    fig.add_bar(x=x, y=m[key], name=name, marker=dict(color=color, line=gap), customdata=months,
+                hovertemplate="%{customdata}: %{y} apps, " + name.lower() + "<extra></extra>")
 # legend entry for the dashed average line
 fig.add_scatter(x=[None], y=[None], mode="lines", name=f"{YEAR - 1} monthly average ({prev_avg:.0f})",
                 line=dict(color=ft.TEXT_DIM, width=1.5, dash="dot"))
@@ -70,7 +73,7 @@ for d, label, h, color in MILESTONES:
                        bgcolor=ft.NAVY_950, font=dict(family=ft.MONO, size=12, color=color))
 
 ft.frame(fig, f"Independent golf GPS app releases grew ~{growth:.0f}× during {YEAR}",
-         f"New independent golf GPS apps per month, US App Store + Google Play "
+         f"New independent golf GPS apps per month, US App Store + Google Play; apps on both stores count once "
          f"(Jan–{pd.Timestamp(YEAR, max(x), 1):%b} {YEAR})",
          note=f"Excludes single-course/club apps (~{club_avg:.0f}/month, flat). Apps still listed on "
               f"{last:%b %-d, %Y}; {YEAR} apps have had little time to be removed, so earlier months are slightly "
